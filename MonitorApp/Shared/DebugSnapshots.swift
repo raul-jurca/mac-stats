@@ -13,7 +13,7 @@ enum DebugSnapshots {
         return URL(fileURLWithPath: args[index + 1], isDirectory: true)
     }
 
-    static func run(model: AppModel, views: [(String, AnyView, CGSize)]) {
+    static func run(model: AppModel, views: @escaping @MainActor () -> [(String, AnyView, CGSize)]) {
         guard let directory = outputDirectory else { return }
         model.windowState = .visible
         model.panelOpen = true
@@ -23,7 +23,7 @@ enum DebugSnapshots {
         // Let a few readings arrive so the views show real values.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            for (name, view, size) in views {
+            for (name, view, size) in views() {
                 render(view, size: size, to: directory.appendingPathComponent("\(name).png"))
             }
             NSApp.terminate(nil)

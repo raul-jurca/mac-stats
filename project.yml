@@ -21,7 +21,9 @@ targets:
   MonitorApp:
     type: application
     platform: macOS
-    sources: [MonitorApp]
+    sources:
+      - MonitorApp
+      - path: MonitorWidgets/WidgetViews.swift   # shared with the app for debug snapshots
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.macstats
@@ -35,6 +37,7 @@ targets:
       path: MonitorApp/Info.plist
       properties:
         LSUIElement: true                # menu bar app; the main window opens on demand
+        AppGroupTeamPrefix: $(TeamIdentifierPrefix)
         CFBundleDisplayName: Mac Stats
     entitlements:
       path: MonitorApp/MonitorApp.entitlements
@@ -55,6 +58,7 @@ targets:
     info:
       path: MonitorWidgets/Info.plist
       properties:
+        AppGroupTeamPrefix: $(TeamIdentifierPrefix)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

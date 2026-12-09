@@ -40,6 +40,7 @@ final class AppModel {
 
     @ObservationIgnored private let preferencesStore = PreferencesStore()
     @ObservationIgnored private var scheduler: Scheduler?
+    @ObservationIgnored private let widgetWriter = WidgetSnapshotWriter()
 
     init() {
         preferences = PreferencesStore().load()
@@ -58,6 +59,7 @@ final class AppModel {
             DispatchQueue.main.async { MainActor.assumeIsolated { store.apply(reading) } }
         }
         updateScheduler()
+        widgetWriter.start()
         refreshOpenAppCount()
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
