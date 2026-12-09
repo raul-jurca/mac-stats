@@ -5,28 +5,8 @@ import IOKit
 /// numbers come from long-standing community tools, not Apple. Works only outside the
 /// App Sandbox. Everything that touches it must tolerate failure.
 final class SMCConnection {
-    private struct KeyInfo {
-        var dataSize: UInt32 = 0
-        var dataType: UInt32 = 0
-        var dataAttributes: UInt8 = 0
-    }
-
-    /// Mirrors `SMCKeyData_t` (80 bytes).
-    private struct KeyData {
-        var key: UInt32 = 0
-        var vers: (UInt8, UInt8, UInt8, UInt8, UInt16) = (0, 0, 0, 0, 0)
-        var pLimitData: (UInt16, UInt16, UInt32, UInt32, UInt32) = (0, 0, 0, 0, 0)
-        var keyInfo = KeyInfo()
-        var result: UInt8 = 0
-        var status: UInt8 = 0
-        var data8: UInt8 = 0
-        var data32: UInt32 = 0
-        var bytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
-                    UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
-                    UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
-                    UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
-            = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    }
+    typealias KeyInfo = SMCKeyInfo
+    typealias KeyData = SMCKeyData
 
     private enum Command: UInt8 {
         case readKey = 5
@@ -97,4 +77,29 @@ final class SMCConnection {
         guard result == kIOReturnSuccess, output.result == 0 else { return nil }
         return output
     }
+}
+
+struct SMCKeyInfo {
+    var dataSize: UInt32 = 0
+    var dataType: UInt32 = 0
+    var dataAttributes: UInt8 = 0
+}
+
+/// Mirrors C `SMCKeyData_t` (80 bytes). Swift lays out the next field in the tail padding of
+/// `SMCKeyInfo` (C does not), so the explicit padding below keeps `result` at offset 40.
+struct SMCKeyData {
+    var key: UInt32 = 0
+    var vers: (UInt8, UInt8, UInt8, UInt8, UInt16) = (0, 0, 0, 0, 0)
+    var pLimitData: (UInt16, UInt16, UInt32, UInt32, UInt32) = (0, 0, 0, 0, 0)
+    var keyInfo = SMCKeyInfo()
+    var keyInfoPadding: (UInt8, UInt8, UInt8) = (0, 0, 0)
+    var result: UInt8 = 0
+    var status: UInt8 = 0
+    var data8: UInt8 = 0
+    var data32: UInt32 = 0
+    var bytes: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+                UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+                UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+                UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8)
+        = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }

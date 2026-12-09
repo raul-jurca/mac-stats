@@ -45,8 +45,16 @@ import Testing
     @Test func implausibleTemperaturesAreRejected() {
         #expect(TemperatureReading.isPlausible(45))
         #expect(!TemperatureReading.isPlausible(0))
+        #expect(!TemperatureReading.isPlausible(3)) // Tp01-style keys on M4 report 2-5: not temperatures
         #expect(!TemperatureReading.isPlausible(-12))
         #expect(!TemperatureReading.isPlausible(140))
+    }
+
+    @Test func selectionSkipsOtherAndCapsEachCategorySpreadEvenly() {
+        let keys: [(key: String, category: TemperatureCategory)] =
+            (0..<10).map { ("Tp\($0)x", .cpu) } + [("TB0T", .battery), ("TaLP", .other)]
+        let picked = SensorSelection.pick(keys, perCategory: 4)
+        #expect(picked.map(\.key) == ["Tp0x", "Tp3x", "Tp6x", "Tp9x", "TB0T"])
     }
 
     @Test func summaryAveragesEachCategory() {
@@ -69,5 +77,17 @@ import Testing
 
     @Test func missingKeyIsNil() {
         #expect(GPUUsage(performanceStatistics: ["Other": 1]) == nil)
+    }
+}
+
+@Suite struct SMCLayoutTests {
+    /// Offsets of C `SMCKeyData_t`; the kernel rejects any other layout.
+    @Test func keyDataMatchesCLayout() {
+        #expect(MemoryLayout<SMCKeyData>.offset(of: \.keyInfo) == 28)
+        #expect(MemoryLayout<SMCKeyData>.offset(of: \.result) == 40)
+        #expect(MemoryLayout<SMCKeyData>.offset(of: \.data8) == 42)
+        #expect(MemoryLayout<SMCKeyData>.offset(of: \.data32) == 44)
+        #expect(MemoryLayout<SMCKeyData>.offset(of: \.bytes) == 48)
+        #expect(MemoryLayout<SMCKeyData>.size == 80)
     }
 }

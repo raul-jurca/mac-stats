@@ -2,14 +2,18 @@ import Foundation
 
 /// Temperatures and fans from the SMC (UNDOCUMENTED, may break between macOS releases).
 /// The key list is enumerated once on first use; later samples read only the keys that
-/// returned a plausible temperature, which keeps each tick to a few dozen calls.
+/// returned a plausible temperature, capped per category, which keeps each tick to ~30 calls.
 public final class SMCSensorSampler: Sampler {
     private var connection: SMCConnection?
     private var didConnect = false
     private var temperatureKeys: [(key: String, category: TemperatureCategory)]?
     private var fanCount: Int?
+    private let perCategory: Int
 
-    public init() {}
+    /// `perCategory` caps how many sensors of each category are read per tick (see `SensorSelection`).
+    public init(perCategory: Int = 8) {
+        self.perCategory = perCategory
+    }
 
     public func sample() -> SensorReadings? {
         if !didConnect {
@@ -17,7 +21,7 @@ public final class SMCSensorSampler: Sampler {
             connection = SMCConnection()
         }
         guard let smc = connection else { return nil }
-        let keys = temperatureKeys ?? discoverTemperatureKeys(smc)
+        let keys = temperatureKeys ?? SensorSelection.pick(discoverTemperatureKeys(smc), perCategory: perCategory)
         temperatureKeys = keys
         let temperatures = keys.compactMap { entry -> TemperatureReading? in
             guard let celsius = smc.value(entry.key), TemperatureReading.isPlausible(celsius) else { return nil }

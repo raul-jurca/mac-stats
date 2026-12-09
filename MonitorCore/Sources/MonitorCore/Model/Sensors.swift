@@ -27,8 +27,8 @@ public struct TemperatureReading: Equatable, Sendable {
         self.celsius = celsius
     }
 
-    /// Unused sensor slots report 0 or garbage; real die and battery sensors sit well inside this range.
-    public static func isPlausible(_ celsius: Double) -> Bool { celsius > 1 && celsius < 130 }
+    /// Unused slots report 0 and some M4 keys (Tp01…) report 2–5, which are not temperatures; real die and battery sensors sit well inside this range.
+    public static func isPlausible(_ celsius: Double) -> Bool { celsius >= 10 && celsius < 130 }
 }
 
 public struct FanReading: Equatable, Sendable {
@@ -104,6 +104,20 @@ public enum SMCValue {
         case "ui16": return bigEndian(2).map(Double.init)
         case "ui32": return bigEndian(4).map(Double.init)
         default: return nil
+        }
+    }
+}
+
+public enum SensorSelection {
+    /// Keys to read on every tick: no `.other` sensors (the interface never shows them) and at
+    /// most `perCategory` per category, spread evenly across the discovered keys so the average
+    /// still covers the whole die. Reading every sensor costs ~50 ms per tick on an M4 Pro.
+    public static func pick(_ keys: [(key: String, category: TemperatureCategory)],
+                            perCategory: Int) -> [(key: String, category: TemperatureCategory)] {
+        TemperatureCategory.allCases.filter { $0 != .other }.flatMap { category in
+            let group = keys.filter { $0.category == category }
+            guard group.count > perCategory, perCategory > 1 else { return Array(group.prefix(max(perCategory, 0))) }
+            return (0..<perCategory).map { group[Int((Double($0) * Double(group.count - 1) / Double(perCategory - 1)).rounded())] }
         }
     }
 }
