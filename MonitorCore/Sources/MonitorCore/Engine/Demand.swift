@@ -8,6 +8,8 @@ public enum Metric: String, CaseIterable, Codable, Sendable, Hashable {
     public static let defaultMenuBar: Set<Metric> = [.cpu, .memory, .battery]
     /// What the menu bar can show at all.
     public static let menuBarChoices: Set<Metric> = [.cpu, .memory, .gpu, .storage, .battery]
+    /// Order of the menu bar items and toggles, as in the design.
+    public static let menuBarOrder: [Metric] = [.cpu, .memory, .gpu, .storage, .battery]
 
     var tier: Tier {
         switch self {
