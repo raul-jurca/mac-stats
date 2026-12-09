@@ -8,9 +8,18 @@ enum Theme {
     static let card = Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255)    // #1C1C1E
     static let raised = Color(red: 0x2C / 255, green: 0x2C / 255, blue: 0x2E / 255)  // #2C2C2E
     static let selected = Color(red: 0x3A / 255, green: 0x3A / 255, blue: 0x3C / 255) // #3A3A3C
-    static let separator = Color(red: 0x3A / 255, green: 0x3A / 255, blue: 0x3C / 255)
-    static let secondaryText = Color(red: 235 / 255, green: 235 / 255, blue: 245 / 255).opacity(0.6)
-    static let track = Color.white.opacity(0.18)
+    // With "Increase contrast" on, secondary text, separators and bar tracks get stronger.
+    static let separator = contrastAware(normal: NSColor(red: 0x3A / 255, green: 0x3A / 255, blue: 0x3C / 255, alpha: 1),
+                                         high: NSColor(white: 0.55, alpha: 1))
+    static let secondaryText = contrastAware(normal: NSColor(red: 235 / 255, green: 235 / 255, blue: 245 / 255, alpha: 0.6),
+                                             high: NSColor(red: 235 / 255, green: 235 / 255, blue: 245 / 255, alpha: 0.85))
+    static let track = contrastAware(normal: NSColor(white: 1, alpha: 0.18), high: NSColor(white: 1, alpha: 0.4))
+
+    private static func contrastAware(normal: NSColor, high: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.accessibilityHighContrastDarkAqua, .accessibilityHighContrastAqua]) != nil ? high : normal
+        })
+    }
     static let green = Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)   // #30D158
     static let orange = Color(red: 1, green: 0x92 / 255, blue: 0x30 / 255)           // #FF9230
     static let red = Color(red: 1, green: 0x61 / 255, blue: 0x65 / 255)              // #FF6165

@@ -7,6 +7,8 @@ struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 17, weight: .semibold))
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 18)
             .frame(minHeight: 44)
             .background(Color.white.opacity(configuration.isPressed ? 0.22 : 0.14), in: Capsule())

@@ -42,6 +42,19 @@ struct AppListSection: View {
         }
         .padding(16)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))
+        .focusable()
+        .focusEffectDisabled()
+        .onKeyPress(.downArrow) { moveSelection(by: 1, in: rows) }
+        .onKeyPress(.upArrow) { moveSelection(by: -1, in: rows) }
+        .accessibilityHint(Text("Use the up and down arrow keys to change the selected app"))
+    }
+
+    private func moveSelection(by step: Int, in rows: [AppRow]) -> KeyPress.Result {
+        guard !rows.isEmpty else { return .ignored }
+        let current = rows.firstIndex { $0.id == model.selectedAppID(in: model.store.processes?.apps ?? []) } ?? 0
+        let next = min(max(current + step, 0), rows.count - 1)
+        model.selectedApp = rows[next].id
+        return .handled
     }
 }
 
@@ -58,7 +71,7 @@ struct AppRowView: View {
                     Text(row.name)
                         .font(.system(size: 17, weight: .semibold))
                         .lineLimit(1)
-                    Text("PID \(String(row.pid)) · \(row.threads) threads")
+                    Text("PID \(String(row.pid)) · " + String(localized: "\(row.threads) threads"))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.secondaryText)
                 }

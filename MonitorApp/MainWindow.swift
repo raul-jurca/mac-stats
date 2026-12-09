@@ -61,7 +61,7 @@ struct WindowHeader: View {
         let processes = model.store.processes?.totalProcessCount ?? 0
         let apps = model.openAppCount
         let live = model.isPaused ? String(localized: "Paused") : String(localized: "Live")
-        return "\(live) · " + String(localized: "\(processes) processes, \(apps) open apps")
+        return "\(live) · " + String(localized: "\(processes) processes") + ", " + String(localized: "\(apps) open apps")
     }
 }
 

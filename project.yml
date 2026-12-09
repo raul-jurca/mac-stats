@@ -2,13 +2,17 @@
 # (plan section 4: MonitorCore package, MonitorApp, MonitorWidgets extension)
 name: MacStats
 options:
+  developmentLanguage: en
   bundleIdPrefix: com.example.macstats   # TODO: replace with the real Developer ID team prefix
   deploymentTarget:
     macOS: "26.0"                        # open decision (plan section 2): minimum macOS
   createIntermediateGroups: true
+knownRegions: [en, ro, Base]
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     ARCHS: arm64                         # Apple Silicon only in v1
     DEVELOPMENT_TEAM: ""                 # TODO: set for signing
     ENABLE_HARDENED_RUNTIME: YES         # required for notarization

@@ -14,6 +14,10 @@ struct MonitorApp: App {
         .menuBarExtraStyle(.window)
 
         MainWindow(model: model)
+
+        Settings {
+            SettingsView(model: model)
+        }
     }
 
     init() {

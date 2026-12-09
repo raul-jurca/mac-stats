@@ -1,0 +1,262 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ GB of %@ GB": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ GB of %2$@ GB"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ GB din %2$@ GB"
+          }
+        }
+      }
+    },
+    "A single value, such as processor or memory.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O singură valoare, de exemplu procesorul sau memoria."
+          }
+        }
+      }
+    },
+    "Apps by usage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicații după consum"
+          }
+        }
+      }
+    },
+    "Battery": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterie"
+          }
+        }
+      }
+    },
+    "Choose the four values the widget shows.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege cele patru valori afișate de widget."
+          }
+        }
+      }
+    },
+    "Choose the value the widget shows.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege valoarea afișată de widget."
+          }
+        }
+      }
+    },
+    "Fans": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventilatoare"
+          }
+        }
+      }
+    },
+    "First": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima"
+          }
+        }
+      }
+    },
+    "Four values with bars.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patru valori cu bare."
+          }
+        }
+      }
+    },
+    "Fourth": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A patra"
+          }
+        }
+      }
+    },
+    "Graphics": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafică"
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memorie"
+          }
+        }
+      }
+    },
+    "Network": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rețea"
+          }
+        }
+      }
+    },
+    "One value": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O valoare"
+          }
+        }
+      }
+    },
+    "Open Mac Stats to collect app data.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide Mac Stats pentru a aduna date despre aplicații."
+          }
+        }
+      }
+    },
+    "Overview": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privire generală"
+          }
+        }
+      }
+    },
+    "Processor": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesor"
+          }
+        }
+      }
+    },
+    "Second": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A doua"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stocare"
+          }
+        }
+      }
+    },
+    "Temperature": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatură"
+          }
+        }
+      }
+    },
+    "The seven apps using the most processor.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cele șapte aplicații care folosesc cel mai mult procesorul."
+          }
+        }
+      }
+    },
+    "Third": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A treia"
+          }
+        }
+      }
+    },
+    "Updated %@": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizat la %@"
+          }
+        }
+      }
+    },
+    "Value": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valoare"
+          }
+        }
+      }
+    },
+    "Values": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valori"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

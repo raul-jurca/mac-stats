@@ -52,6 +52,8 @@ struct MenuBarPanel: View {
                 NSApp.activate()
             }
             .keyboardShortcut("o")
+            SettingsLink { Text("Settings…") }
+                .keyboardShortcut(",")
             Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 .toggleStyle(.checkbox)
             Button("Quit Mac Stats") { NSApp.terminate(nil) }

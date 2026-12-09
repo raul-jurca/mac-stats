@@ -1,0 +1,1088 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ GB of %@ GB": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ GB of %2$@ GB"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ GB din %2$@ GB"
+          }
+        }
+      }
+    },
+    "%@, %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@ %3$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "%lld open apps": {
+      "localizations": {
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aplicație deschisă"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aplicații deschise"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de aplicații deschise"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld open app"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld open apps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld processes": {
+      "localizations": {
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld proces"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld procese"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de procese"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld process"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld processes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld s": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        }
+      }
+    },
+    "%lld threads": {
+      "localizations": {
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fir de execuție"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fire de execuție"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de fire de execuție"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thread"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld threads"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Active apps": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicații active"
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicație"
+          }
+        }
+      }
+    },
+    "Apps by usage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicații după consum"
+          }
+        }
+      }
+    },
+    "Background process": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proces de fundal"
+          }
+        }
+      }
+    },
+    "Battery": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterie"
+          }
+        }
+      }
+    },
+    "By total impact": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După impactul total"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anulează"
+          }
+        }
+      }
+    },
+    "Choose which values the bar shows": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege ce informații afișează bara"
+          }
+        }
+      }
+    },
+    "Could not force quit %@": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nu a putut fi închisă forțat"
+          }
+        }
+      }
+    },
+    "Customize": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalizează"
+          }
+        }
+      }
+    },
+    "Default: processor, memory and battery": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Implicit: procesor, memorie și baterie"
+          }
+        }
+      }
+    },
+    "Desktop widgets show a snapshot refreshed about every 30 minutes, not live values.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgeturile de pe desktop arată o imagine actualizată cam la 30 de minute, nu valori în timp real."
+          }
+        }
+      }
+    },
+    "Disk": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disc"
+          }
+        }
+      }
+    },
+    "Disk activity": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activitate disc"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gata"
+          }
+        }
+      }
+    },
+    "Efficient mode": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mod eficient"
+          }
+        }
+      }
+    },
+    "Energy": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energie"
+          }
+        }
+      }
+    },
+    "Fans": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventilatoare"
+          }
+        }
+      }
+    },
+    "Force Quit": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Închide forțat"
+          }
+        }
+      }
+    },
+    "Force quit %@?": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Închizi forțat %@?"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "Graphics": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafică"
+          }
+        }
+      }
+    },
+    "Helper processes": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procese auxiliare"
+          }
+        }
+      }
+    },
+    "High usage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consum ridicat"
+          }
+        }
+      }
+    },
+    "Info Bar": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bara de informații"
+          }
+        }
+      }
+    },
+    "Info bar": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bară de informații"
+          }
+        }
+      }
+    },
+    "It belongs to another user or to the system. Use Activity Monitor with administrator rights.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparține altui utilizator sau sistemului. Folosește Monitorul de activitate cu drepturi de administrator."
+          }
+        }
+      }
+    },
+    "Kind": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip"
+          }
+        }
+      }
+    },
+    "Live": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scăzut"
+          }
+        }
+      }
+    },
+    "Mac Stats": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Stats"
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memorie"
+          }
+        }
+      }
+    },
+    "Menu Bar": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bara de meniu"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderat"
+          }
+        }
+      }
+    },
+    "Monitor footprint": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumul monitorului"
+          }
+        }
+      }
+    },
+    "Network": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rețea"
+          }
+        }
+      }
+    },
+    "No app selected": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio aplicație selectată"
+          }
+        }
+      }
+    },
+    "Normal usage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consum normal"
+          }
+        }
+      }
+    },
+    "Not available": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponibil"
+          }
+        }
+      }
+    },
+    "Not available on this Mac.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indisponibil pe acest Mac."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Open Mac Stats to collect app data.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide Mac Stats pentru a aduna date despre aplicații."
+          }
+        }
+      }
+    },
+    "Open Monitor…": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide monitorul…"
+          }
+        }
+      }
+    },
+    "Open at login": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pornește la autentificare"
+          }
+        }
+      }
+    },
+    "Over budget": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peste buget"
+          }
+        }
+      }
+    },
+    "Overview": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privire generală"
+          }
+        }
+      }
+    },
+    "Pause when the window is hidden": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauză când fereastra este ascunsă"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În pauză"
+          }
+        }
+      }
+    },
+    "Paused while the window is hidden": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În pauză cât timp fereastra este ascunsă"
+          }
+        }
+      }
+    },
+    "Power": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putere"
+          }
+        }
+      }
+    },
+    "Process ID": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identificator proces"
+          }
+        }
+      }
+    },
+    "Processor": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesor"
+          }
+        }
+      }
+    },
+    "Processor %@, PID %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Processor %1$@, PID %2$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesor %1$@, PID %2$@"
+          }
+        }
+      }
+    },
+    "Processor use over time for the selected app": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evoluția utilizării procesorului pentru aplicația selectată"
+          }
+        }
+      }
+    },
+    "Processor · last %lld seconds": {
+      "localizations": {
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Procesor · ultima %lld secundă"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Procesor · ultimele %lld secunde"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Procesor · ultimele %lld de secunde"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Processor · last %lld second"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Processor · last %lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Quit Mac Stats": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ieși din Mac Stats"
+          }
+        }
+      }
+    },
+    "Reading running apps…": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se citesc aplicațiile active…"
+          }
+        }
+      }
+    },
+    "Restore defaults": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revino la cele implicite"
+          }
+        }
+      }
+    },
+    "Sample": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eșantion"
+          }
+        }
+      }
+    },
+    "Select an app for details": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selectare pentru detalii"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurări…"
+          }
+        }
+      }
+    },
+    "Show all %lld": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arată toate cele %lld"
+          }
+        }
+      }
+    },
+    "Show fewer": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arată mai puține"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișează în Finder"
+          }
+        }
+      }
+    },
+    "Shown in the menu bar": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișate în bara de meniu"
+          }
+        }
+      }
+    },
+    "Started: %@": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pornită: %@"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stocare"
+          }
+        }
+      }
+    },
+    "System monitor": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitor de sistem"
+          }
+        }
+      }
+    },
+    "Temperature": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temperatură"
+          }
+        }
+      }
+    },
+    "The app did not respond to the request.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicația nu a răspuns la cerere."
+          }
+        }
+      }
+    },
+    "This Mac does not report graphics use to apps.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Mac nu raportează aplicațiilor utilizarea grafică."
+          }
+        }
+      }
+    },
+    "This Mac does not report temperatures to apps.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Mac nu raportează aplicațiilor temperaturile."
+          }
+        }
+      }
+    },
+    "This Mac has no battery.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Mac nu are baterie."
+          }
+        }
+      }
+    },
+    "This Mac has no fans, or does not report them.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Mac nu are ventilatoare sau nu le raportează."
+          }
+        }
+      }
+    },
+    "Threads": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fire de execuție"
+          }
+        }
+      }
+    },
+    "Unsaved changes in this app will be lost.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificările nesalvate din această aplicație se vor pierde."
+          }
+        }
+      }
+    },
+    "Update interval": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interval de actualizare"
+          }
+        }
+      }
+    },
+    "Updated %@": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizat la %@"
+          }
+        }
+      }
+    },
+    "Use the up and down arrow keys to change the selected app": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folosește tastele săgeată sus și jos pentru a schimba aplicația selectată"
+          }
+        }
+      }
+    },
+    "Values shown in the bar": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informații afișate în bară"
+          }
+        }
+      }
+    },
+    "Very low": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foarte scăzut"
+          }
+        }
+      }
+    },
+    "n/a": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "indisp."
+          }
+        }
+      }
+    },
+    "of %@": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "din %@"
+          }
+        }
+      }
+    },
+    "of app disk activity": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "din activitatea de disc a aplicațiilor"
+          }
+        }
+      }
+    },
+    "of app energy use": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "din consumul aplicațiilor"
+          }
+        }
+      }
+    },
+    "of total capacity": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "din capacitatea totală"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
