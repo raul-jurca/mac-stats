@@ -5,7 +5,8 @@ import SwiftUI
 /// then open window, launch at login and quit.
 struct MenuBarPanel: View {
     @Bindable var model: AppModel
-    @Environment(\.openWindow) private var openWindow
+    var openWindow: () -> Void = {}
+    var openSettings: () -> Void = {}
 
     var body: some View {
         let values = model.store.values
@@ -47,12 +48,9 @@ struct MenuBarPanel: View {
                 .frame(maxWidth: .infinity)
 
             Divider().overlay(Color.white.opacity(0.14))
-            Button("Open Monitor…") {
-                openWindow(id: MainWindow.id)
-                NSApp.activate()
-            }
-            .keyboardShortcut("o")
-            SettingsLink { Text("Settings…") }
+            Button("Open Monitor…") { openWindow() }
+                .keyboardShortcut("o")
+            Button("Settings…") { openSettings() }
                 .keyboardShortcut(",")
             Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 .toggleStyle(.checkbox)

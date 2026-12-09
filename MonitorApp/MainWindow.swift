@@ -1,19 +1,23 @@
 import MonitorCore
 import SwiftUI
 
-/// The main window (design: Aplicatii3D). Opened from the menu bar panel.
-struct MainWindow: Scene {
-    static let id = "main"
+/// The main window's content (design: Aplicatii3D), hosted by `MainWindowController`.
+struct MainWindowRoot: View {
     let model: AppModel
 
-    var body: some Scene {
-        Window("Mac Stats", id: Self.id) {
-            MainWindowContent(model: model)
-                .frame(minWidth: 760, minHeight: 560)
-                .background(WindowVisibilityReporter(model: model))
-                .preferredColorScheme(.dark)
+    var body: some View {
+        Group {
+            // A hidden window's views would still re-render on every reading; while paused,
+            // drop them (the selection lives in the model, so it survives).
+            if model.windowState == .hidden && model.preferences.pauseWhenHidden {
+                Theme.background
+            } else {
+                MainWindowContent(model: model)
+            }
         }
-        .defaultSize(width: 1280, height: 900)
+            .frame(minWidth: 760, minHeight: 560)
+            .background(WindowVisibilityReporter(model: model))
+            .preferredColorScheme(.dark)
     }
 }
 

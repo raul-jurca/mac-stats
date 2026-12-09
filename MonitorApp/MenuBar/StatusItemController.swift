@@ -1,0 +1,85 @@
+import AppKit
+import MonitorCore
+import Observation
+import SwiftUI
+
+/// The status item, in AppKit: its title is set directly, and only when the text changes.
+/// (A SwiftUI MenuBarExtra label re-renders to an image on every update, which measured
+/// ~0.74% of a core at the 2 s interval: over the menu bar budget on its own.)
+@MainActor
+final class StatusItemController: NSObject, NSPopoverDelegate {
+    private let model: AppModel
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let popover = NSPopover()
+    private let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+    private let openWindow: () -> Void
+    private var lastWidest = ""
+    private let openSettings: () -> Void
+
+    init(model: AppModel, openWindow: @escaping () -> Void, openSettings: @escaping () -> Void) {
+        self.model = model
+        self.openWindow = openWindow
+        self.openSettings = openSettings
+        super.init()
+        popover.behavior = .transient
+        popover.delegate = self
+        statusItem.button?.font = font
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(togglePopover)
+        statusItem.button?.setAccessibilityLabel(String(localized: "System monitor"))
+        updateTitle()
+    }
+
+    private func updateTitle() {
+        let (title, accessibility) = withObservationTracking {
+            MenuBarText.make(store: model.store, preferences: model.preferences)
+        } onChange: { [weak self] in
+            DispatchQueue.main.async { self?.updateTitle() }
+        }
+        guard let button = statusItem.button, button.title != title else { return }
+        // A fixed width per set of items (sized for "100%" in each), so a changing value never
+        // re-lays out the menu bar: only the item's own snapshot is redrawn.
+        let widest = MenuBarTitle.widest(title)
+        if widest != lastWidest {
+            lastWidest = widest
+            let width = (widest as NSString).size(withAttributes: [.font: font]).width
+            statusItem.length = ceil(width) + 12
+        }
+        button.title = title
+        button.setAccessibilityValue(accessibility)
+    }
+
+    @objc private func togglePopover() {
+        guard let button = statusItem.button else { return }
+        if popover.isShown {
+            popover.performClose(nil)
+        } else {
+            // The panel exists only while shown: a hidden SwiftUI panel would still re-render
+            // on every reading.
+            popover.contentViewController = NSHostingController(rootView: MenuBarPanel(
+                model: model,
+                openWindow: { [weak self] in self?.popover.performClose(nil); self?.openWindow() },
+                openSettings: { [weak self] in self?.popover.performClose(nil); self?.openSettings() })
+                .preferredColorScheme(.dark))
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
+            button.highlight(true)
+        }
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        statusItem.button?.highlight(false)
+        popover.contentViewController = nil
+    }
+}
+
+/// The status item text, e.g. "CPU 37%  RAM 70%  BAT 82%", and its spoken form.
+enum MenuBarText {
+    @MainActor
+    static func make(store: Store, preferences: Preferences) -> (String, String) {
+        let items = store.values.menuBarItems(preferences)
+        guard !items.isEmpty else { return ("Monitor", String(localized: "System monitor")) }
+        return (items.map { "\($0.short) \($0.percent)" }.joined(separator: "  "),
+                items.map { "\(String(localized: $0.metric.title)) \($0.percent)" }.joined(separator: ", "))
+    }
+}

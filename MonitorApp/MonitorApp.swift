@@ -3,46 +3,69 @@ import SwiftUI
 
 @main
 struct MonitorApp: App {
-    @State private var model = AppModel()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
-        MenuBarExtra {
-            MenuBarPanel(model: model)
-        } label: {
-            MenuBarLabel(model: model)
-        }
-        .menuBarExtraStyle(.window)
-
-        MainWindow(model: model)
-
+        // The status item, its panel and the main window are AppKit-hosted (see
+        // StatusItemController); SwiftUI provides the Settings window (⌘,).
         Settings {
-            SettingsView(model: model)
+            SettingsView(model: delegate.model)
         }
     }
+}
 
-    init() {
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let model = AppModel()
+    private var statusItem: StatusItemController?
+    private lazy var mainWindow = MainWindowController(model: model)
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+        statusItem = StatusItemController(model: model,
+                                          openWindow: { [weak self] in self?.mainWindow.show() },
+                                          openSettings: { AppDelegate.openSettings() })
+        if LaunchArguments.showWindow { mainWindow.show() }
+        LaunchArguments.apply()
         #if DEBUG
-        let model = model
-        DispatchQueue.main.async {
-            DebugSnapshots.run(model: model) { [
-                ("menubar-label", AnyView(MenuBarLabel(model: model).padding(6).background(Color.black)), CGSize(width: 360, height: 30)),
-                ("menubar-panel", AnyView(MenuBarPanel(model: model).background(Theme.card)), CGSize(width: 320, height: 600)),
-                ("window", AnyView(MainWindowContent(model: model, editingBar: true)), CGSize(width: 1280, height: 900)),
-                ("infobar", AnyView(InfoBar(model: model, editing: .constant(false)).frame(width: 1240).padding(10).background(Color.black)), CGSize(width: 1260, height: 100)),
-                ("widget-small", AnyView(SmallWidgetView(snapshot: .placeholder, metric: .memory).padding(16).frame(width: 180, height: 180).background(WidgetTheme.card)), CGSize(width: 180, height: 180)),
-                ("widget-medium", AnyView(MediumWidgetView(snapshot: .placeholder, metrics: [.cpu, .memory, .gpu, .battery]).padding(16).frame(width: 376, height: 180).background(WidgetTheme.card)), CGSize(width: 376, height: 180)),
-                ("widget-large", AnyView(LargeWidgetView(snapshot: liveWidgetSnapshot(model)).padding(16).frame(width: 376, height: 376).background(WidgetTheme.card)), CGSize(width: 376, height: 376)),
-                ("footprint", AnyView(FootprintCard(model: model).frame(width: 400).padding(10).background(Color.black)), CGSize(width: 420, height: 400)),
-                ("details", AnyView(AppDetailsPanel(model: model).frame(width: 820).padding(10).background(Color.black)), CGSize(width: 840, height: 900)),
-            ] }
-        }
+        startDebugSnapshots()
         #endif
     }
-}
 
-#if DEBUG
-@MainActor
-private func liveWidgetSnapshot(_ model: AppModel) -> WidgetSnapshot {
-    WidgetSnapshot(values: model.store.values, apps: model.store.processes?.apps ?? [], context: .current)
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows { mainWindow.show() }
+        return true
+    }
+
+    /// Opens the SwiftUI Settings scene through its own app-menu item (the item SwiftUI adds
+    /// with ⌘,), which works from AppKit code without a SwiftUI environment.
+    static func openSettings() {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate()
+        let appMenu = NSApp.mainMenu?.items.first?.submenu
+        if let item = appMenu?.items.first(where: { $0.keyEquivalent == "," }), let action = item.action {
+            NSApp.sendAction(action, to: item.target, from: item)
+        } else {
+            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        }
+    }
+
+    #if DEBUG
+    private func startDebugSnapshots() {
+        let model = model
+        DebugSnapshots.run(model: model) { [
+            ("menubar-label", AnyView(Text(MenuBarText.make(store: model.store, preferences: model.preferences).0)
+                .monospacedDigit().padding(6).background(Color.black)), CGSize(width: 360, height: 30)),
+            ("menubar-panel", AnyView(MenuBarPanel(model: model).background(Theme.card)), CGSize(width: 320, height: 600)),
+            ("window", AnyView(MainWindowContent(model: model, editingBar: true)), CGSize(width: 1280, height: 900)),
+            ("infobar", AnyView(InfoBar(model: model, editing: .constant(false)).frame(width: 1240).padding(10).background(Color.black)), CGSize(width: 1260, height: 100)),
+            ("widget-small", AnyView(SmallWidgetView(snapshot: .placeholder, metric: .memory).padding(16).frame(width: 180, height: 180).background(WidgetTheme.card)), CGSize(width: 180, height: 180)),
+            ("widget-medium", AnyView(MediumWidgetView(snapshot: .placeholder, metrics: [.cpu, .memory, .gpu, .battery]).padding(16).frame(width: 376, height: 180).background(WidgetTheme.card)), CGSize(width: 376, height: 180)),
+            ("widget-large", AnyView(LargeWidgetView(snapshot: WidgetSnapshot(values: model.store.values, apps: model.store.processes?.apps ?? [], context: .current)).padding(16).frame(width: 376, height: 376).background(WidgetTheme.card)), CGSize(width: 376, height: 376)),
+            ("footprint", AnyView(FootprintCard(model: model).frame(width: 400).padding(10).background(Color.black)), CGSize(width: 420, height: 400)),
+            ("details", AnyView(AppDetailsPanel(model: model).frame(width: 820).padding(10).background(Color.black)), CGSize(width: 840, height: 900)),
+            ("settings", AnyView(SettingsView(model: model)), CGSize(width: 500, height: 420)),
+        ] }
+    }
+    #endif
 }
-#endif
