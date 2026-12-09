@@ -24,6 +24,11 @@ final class AppModel {
         didSet { if panelOpen != oldValue { updateScheduler() } }
     }
     private(set) var launchAtLogin: Bool
+    /// Regular apps with a Dock presence, for the window header.
+    private(set) var openAppCount = 0
+
+    /// True while the window is hidden and the user asked to pause.
+    var isPaused: Bool { windowState == .hidden && preferences.pauseWhenHidden }
 
     @ObservationIgnored private let preferencesStore = PreferencesStore()
     @ObservationIgnored private var scheduler: Scheduler?
@@ -36,6 +41,17 @@ final class AppModel {
             DispatchQueue.main.async { MainActor.assumeIsolated { store.apply(reading) } }
         }
         updateScheduler()
+        refreshOpenAppCount()
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshOpenAppCount() }
+            }
+        }
+    }
+
+    private func refreshOpenAppCount() {
+        openAppCount = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.count
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {

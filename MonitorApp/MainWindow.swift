@@ -1,13 +1,148 @@
+import MonitorCore
 import SwiftUI
 
-/// Placeholder; the main window is built in phase 3.
+/// The main window (design: Aplicatii3D). Opened from the menu bar panel.
 struct MainWindow: Scene {
     static let id = "main"
     let model: AppModel
 
     var body: some Scene {
         Window("Mac Stats", id: Self.id) {
-            Text("Active apps").padding(40)
+            MainWindowContent(model: model)
+                .frame(minWidth: 760, minHeight: 560)
+                .background(WindowVisibilityReporter(model: model))
+                .preferredColorScheme(.dark)
         }
+        .defaultSize(width: 1280, height: 900)
+    }
+}
+
+struct MainWindowContent: View {
+    @Bindable var model: AppModel
+    @State var editingBar = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                WindowHeader(model: model)
+                InfoBar(model: model, editing: $editingBar)
+                if editingBar { InfoBarEditor(model: model) }
+                WindowColumns(model: model)
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 20)
+            .padding(.bottom, 28)
+        }
+        .background(Theme.background)
+        .foregroundStyle(.white)
+    }
+}
+
+struct WindowHeader: View {
+    let model: AppModel
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Active apps")
+                .font(.system(size: 34, weight: .bold))
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            HStack(spacing: 8) {
+                Circle().fill(model.isPaused ? Theme.secondaryText : Theme.green).frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
+                Text(status)
+            }
+            .font(.system(size: 15))
+            .foregroundStyle(Theme.secondaryText)
+        }
+    }
+
+    private var status: String {
+        let processes = model.store.processes?.totalProcessCount ?? 0
+        let apps = model.openAppCount
+        let live = model.isPaused ? String(localized: "Paused") : String(localized: "Live")
+        return "\(live) · " + String(localized: "\(processes) processes, \(apps) open apps")
+    }
+}
+
+/// The opaque info bar (plan: opaque to keep redraws cheap; no glass here).
+struct InfoBar: View {
+    let model: AppModel
+    @Binding var editing: Bool
+
+    var body: some View {
+        let items = model.store.values.infoBarItems(model.preferences)
+        HStack(spacing: 4) {
+            ForEach(items) { item in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.metric.title)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondaryText)
+                    Text(item.text)
+                        .font(.system(size: 17, weight: .semibold))
+                        .monospacedDigit()
+                    PercentBar(fraction: item.fraction).padding(.top, 4)
+                }
+                .padding(.vertical, 6)
+                .padding(.horizontal, 14)
+                .frame(minWidth: 104, maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(item.metric.title))
+                .accessibilityValue(Text(item.text))
+            }
+            Button(editing ? "Done" : "Customize") { editing.toggle() }
+                .buttonStyle(PillButtonStyle())
+                .accessibilityHint(Text("Choose which values the bar shows"))
+        }
+        .padding(8)
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 32))
+        .overlay(RoundedRectangle(cornerRadius: 32).stroke(Theme.selected, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Info bar"))
+    }
+}
+
+struct InfoBarEditor: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Values shown in the bar")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.secondaryText)
+            FlowLayout(spacing: 8) {
+                ForEach(Metric.allCases, id: \.self) { metric in
+                    let on = model.preferences.windowBar.contains(metric)
+                    Button {
+                        model.preferences.toggleWindowBar(metric)
+                    } label: {
+                        HStack(spacing: 6) {
+                            if on { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)) }
+                            Text(metric.title)
+                        }
+                        .font(.system(size: 15, weight: .semibold))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(on ? Theme.accent.opacity(0.24) : Theme.raised, in: Capsule())
+                        .foregroundStyle(on ? Theme.accentText : .white)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .padding(.vertical, 16)
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+/// Placeholder columns; filled in by the app list, details and footprint card.
+struct WindowColumns: View {
+    let model: AppModel
+
+    var body: some View {
+        EmptyView()
     }
 }

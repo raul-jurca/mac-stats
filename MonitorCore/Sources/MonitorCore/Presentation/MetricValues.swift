@@ -79,6 +79,24 @@ public struct MetricValues: Equatable, Sendable {
     }
 }
 
+extension MetricValues {
+    public struct InfoBarItem: Equatable, Sendable, Identifiable {
+        public var metric: Metric
+        public var text: String
+        public var fraction: Double?
+        public var id: Metric { metric }
+    }
+
+    /// The window's info bar: the chosen metrics in the design's order, each with value and bar.
+    public func infoBarItems(_ prefs: Preferences, locale: Locale = .autoupdatingCurrent) -> [InfoBarItem] {
+        prefs.orderedWindowBar.map { InfoBarItem(metric: $0, text: text($0, locale: locale), fraction: fraction($0)) }
+    }
+}
+
+extension ProcessSnapshot {
+    public var totalProcessCount: Int { processes.count + unreadableCount }
+}
+
 extension Metric {
     /// Status bar abbreviation (not translated: the same in Romanian and English).
     public var shortLabel: String {

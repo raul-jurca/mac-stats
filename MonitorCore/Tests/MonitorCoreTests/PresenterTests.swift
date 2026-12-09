@@ -52,3 +52,19 @@ import Testing
         #expect(Format.decimal(1850, digits: 0, locale: en) == "1,850")
     }
 }
+
+@Suite struct InfoBarTests {
+    @Test func itemsFollowTheChosenMetricsInOrderWithValueAndBar() {
+        let values = MetricValues(cpu: CPUUsage(total: CPULoad(user: 0.5, system: 0), cores: []), gpu: GPUUsage(fraction: 0.1))
+        let items = values.infoBarItems(Preferences(windowBar: [.gpu, .cpu, .fans]), locale: Locale(identifier: "en_US"))
+        #expect(items.map(\.metric) == [.cpu, .gpu, .fans])
+        #expect(items.map(\.text) == ["50%", "10%", "—"])
+        #expect(items.map(\.fraction) == [0.5, 0.1, nil])
+    }
+
+    @Test func headerCountsAllProcessesIncludingUnreadable() {
+        let snapshot = ProcessSnapshot(processes: [ProcessUsage(pid: 1, name: "a", path: "", cpuCores: 0, memory: 0, threads: 1)],
+                                       apps: [], unreadableCount: 9)
+        #expect(snapshot.totalProcessCount == 10)
+    }
+}

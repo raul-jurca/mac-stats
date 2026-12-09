@@ -23,6 +23,7 @@ struct MonitorApp: App {
             DebugSnapshots.run(model: model, views: [
                 ("menubar-label", AnyView(MenuBarLabel(model: model).padding(6).background(Color.black)), CGSize(width: 360, height: 30)),
                 ("menubar-panel", AnyView(MenuBarPanel(model: model).background(Theme.card)), CGSize(width: 320, height: 600)),
+                ("window", AnyView(MainWindowContent(model: model, editingBar: true)), CGSize(width: 1280, height: 900)),
             ])
         }
         #endif
