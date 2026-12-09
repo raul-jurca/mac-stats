@@ -65,6 +65,9 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
                 openSettings: { [weak self] in self?.popover.performClose(nil); self?.openSettings() },
                 checkForUpdates: checkForUpdates.map { check in { [weak self] in self?.popover.performClose(nil); check() } })
                 .preferredColorScheme(.dark))
+            // Activate first: an inactive accessory app gets no keystrokes, so the panel's
+            // shortcuts and Tab navigation would go to the frontmost app.
+            NSApp.activate()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
             button.highlight(true)
