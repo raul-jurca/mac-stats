@@ -9,9 +9,11 @@ public struct ProcessSample: Equatable, Sendable {
     public var diskBytesRead: UInt64
     public var diskBytesWritten: UInt64
     public var energyNJ: UInt64
+    /// Process start time (mach absolute); tells a reused pid apart from the original process.
+    public var startTime: UInt64
 
     public init(pid: Int32, name: String, path: String, cpuTimeNs: UInt64, footprint: UInt64, threads: Int,
-                diskBytesRead: UInt64, diskBytesWritten: UInt64, energyNJ: UInt64) {
+                diskBytesRead: UInt64, diskBytesWritten: UInt64, energyNJ: UInt64, startTime: UInt64 = 0) {
         self.pid = pid
         self.name = name
         self.path = path
@@ -21,6 +23,7 @@ public struct ProcessSample: Equatable, Sendable {
         self.diskBytesRead = diskBytesRead
         self.diskBytesWritten = diskBytesWritten
         self.energyNJ = energyNJ
+        self.startTime = startTime
     }
 }
 
@@ -52,11 +55,11 @@ public struct ProcessUsage: Equatable, Sendable, Identifiable {
     }
 
     /// Rates are zero when there is no earlier sample of the same process: a new pid, or a
-    /// pid reused by a different program (detected by a name change or counters going back).
+    /// pid reused by a different program (detected by its start time, a name change or counters going back).
     public init(from previous: ProcessSample?, to current: ProcessSample, seconds: Double) {
         self.init(pid: current.pid, name: current.name, path: current.path, cpuCores: 0,
                   memory: current.footprint, threads: current.threads)
-        guard let previous, seconds > 0, previous.name == current.name,
+        guard let previous, seconds > 0, previous.startTime == current.startTime, previous.name == current.name,
               current.cpuTimeNs >= previous.cpuTimeNs else { return }
         func rate(_ a: UInt64, _ b: UInt64) -> Double { b >= a ? Double(b - a) / seconds : 0 }
         cpuCores = rate(previous.cpuTimeNs, current.cpuTimeNs) / 1e9

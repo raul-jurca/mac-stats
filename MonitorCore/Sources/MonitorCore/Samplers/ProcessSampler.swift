@@ -16,11 +16,7 @@ public final class ProcessSampler: Sampler {
     private var previousTime: ContinuousClock.Instant?
     private var identities: [Int32: Identity] = [:]
     private var pidBuffer: [Int32] = []
-    private let timebase: mach_timebase_info_data_t = {
-        var info = mach_timebase_info_data_t()
-        mach_timebase_info(&info)
-        return info
-    }()
+    private let reader = ProcessReader()
     private let coreCount = ProcessInfo.processInfo.processorCount
     private let totalMemory = ProcessInfo.processInfo.physicalMemory
 
@@ -71,30 +67,12 @@ public final class ProcessSampler: Sampler {
     }
 
     private func read(pid: Int32) -> ProcessSample? {
-        var usage = rusage_info_v6()
-        let ok = withUnsafeMutablePointer(to: &usage) {
-            $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
-                proc_pid_rusage(pid, RUSAGE_INFO_V6, $0)
-            }
-        }
-        guard ok == 0 else { return nil }
-
-        let identity = identity(pid: pid, start: usage.ri_proc_start_abstime)
-        var task = proc_taskinfo()
-        let taskSize = Int32(MemoryLayout<proc_taskinfo>.stride)
-        let threads = proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &task, taskSize) == taskSize ? Int(task.pti_threadnum) : 0
-        let cpuTicks = usage.ri_user_time + usage.ri_system_time
-        return ProcessSample(
-            pid: pid, name: identity.name, path: identity.path,
-            cpuTimeNs: MachTime.nanoseconds(ticks: cpuTicks, numer: timebase.numer, denom: timebase.denom),
-            footprint: usage.ri_phys_footprint, threads: threads,
-            diskBytesRead: usage.ri_diskio_bytesread, diskBytesWritten: usage.ri_diskio_byteswritten,
-            energyNJ: usage.ri_energy_nj)
+        reader.read(pid: pid) { start in identity(pid: pid, start: start) }
     }
 
     /// Name and path are looked up once per process lifetime (keyed by start time), not every tick.
-    private func identity(pid: Int32, start: UInt64) -> Identity {
-        if let cached = identities[pid], cached.start == start { return cached }
+    private func identity(pid: Int32, start: UInt64) -> (name: String, path: String) {
+        if let cached = identities[pid], cached.start == start { return (cached.name, cached.path) }
         var pathBuffer = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
         let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBuffer.count))
         let path = pathLength > 0 ? String(nulTerminated: pathBuffer) : ""
@@ -105,10 +83,41 @@ public final class ProcessSampler: Sampler {
         }
         let identity = Identity(start: start, name: name.isEmpty ? "pid \(pid)" : name, path: path)
         identities[pid] = identity
-        return identity
+        return (identity.name, identity.path)
     }
 
     static func seconds(_ duration: Duration) -> Double {
         Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
+    }
+}
+
+/// Reads one process's counters from libproc.
+struct ProcessReader {
+    private let timebase: mach_timebase_info_data_t = {
+        var info = mach_timebase_info_data_t()
+        mach_timebase_info(&info)
+        return info
+    }()
+
+    /// `identify` receives the process start time and returns its name and path (callers cache it).
+    func read(pid: Int32, identify: (UInt64) -> (name: String, path: String)) -> ProcessSample? {
+        var usage = rusage_info_v6()
+        let ok = withUnsafeMutablePointer(to: &usage) {
+            $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+                proc_pid_rusage(pid, RUSAGE_INFO_V6, $0)
+            }
+        }
+        guard ok == 0 else { return nil }
+        let identity = identify(usage.ri_proc_start_abstime)
+        var task = proc_taskinfo()
+        let taskSize = Int32(MemoryLayout<proc_taskinfo>.stride)
+        let threads = proc_pidinfo(pid, PROC_PIDTASKINFO, 0, &task, taskSize) == taskSize ? Int(task.pti_threadnum) : 0
+        let cpuTicks = usage.ri_user_time + usage.ri_system_time
+        return ProcessSample(
+            pid: pid, name: identity.name, path: identity.path,
+            cpuTimeNs: MachTime.nanoseconds(ticks: cpuTicks, numer: timebase.numer, denom: timebase.denom),
+            footprint: usage.ri_phys_footprint, threads: threads,
+            diskBytesRead: usage.ri_diskio_bytesread, diskBytesWritten: usage.ri_diskio_byteswritten,
+            energyNJ: usage.ri_energy_nj, startTime: usage.ri_proc_start_abstime)
     }
 }

@@ -1,3 +1,5 @@
+import Foundation
+
 public struct FastReading: Equatable, Sendable {
     public var cpu: CPUUsage?
     public var memory: MemoryUsage?
@@ -57,9 +59,17 @@ public struct TierReaders {
         let sensors = SMCSensorSampler(), processes = ProcessSampler()
         return TierReaders(
             fast: { metrics in
-                FastReading(cpu: metrics.contains(.cpu) ? cpu.sample() : nil,
-                            memory: metrics.contains(.memory) ? memory.sample() : nil,
-                            network: metrics.contains(.network) ? network.sample() : nil)
+                var cpuUsage = metrics.contains(.cpu) ? cpu.sample() : nil
+                var rate = metrics.contains(.network) ? network.sample() : nil
+                // Delta samplers have no value on their first read (start or after a reset).
+                // Wait briefly and read again so the menu bar is not blank for a whole interval.
+                let needsSecondRead = (metrics.contains(.cpu) && cpuUsage == nil) || (metrics.contains(.network) && rate == nil)
+                if needsSecondRead {
+                    Thread.sleep(forTimeInterval: 0.25)
+                    if metrics.contains(.cpu), cpuUsage == nil { cpuUsage = cpu.sample() }
+                    if metrics.contains(.network), rate == nil { rate = network.sample() }
+                }
+                return FastReading(cpu: cpuUsage, memory: metrics.contains(.memory) ? memory.sample() : nil, network: rate)
             },
             slow: { metrics in
                 SlowReading(battery: metrics.contains(.battery) ? battery.sample() : nil,
