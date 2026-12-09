@@ -1,0 +1,56 @@
+# Xcode project definition. Generate with:  brew install xcodegen && xcodegen generate
+# (plan section 4: MonitorCore package, MonitorApp, MonitorWidgets extension)
+name: MacStats
+options:
+  bundleIdPrefix: com.example.macstats   # TODO: replace with the real Developer ID team prefix
+  deploymentTarget:
+    macOS: "26.0"                        # open decision (plan section 2): minimum macOS
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ARCHS: arm64                         # Apple Silicon only in v1
+    DEVELOPMENT_TEAM: ""                 # TODO: set for signing
+    ENABLE_HARDENED_RUNTIME: YES         # required for notarization
+packages:
+  MonitorCore:
+    path: MonitorCore
+targets:
+  MonitorApp:
+    type: application
+    platform: macOS
+    sources: [MonitorApp]
+    dependencies:
+      - package: MonitorCore
+        product: MonitorCore
+      - target: MonitorWidgets
+        embed: true
+    info:
+      path: MonitorApp/Info.plist
+      properties:
+        LSUIElement: true                # menu bar app; the main window opens on demand
+        CFBundleDisplayName: Mac Stats
+    entitlements:
+      path: MonitorApp/MonitorApp.entitlements
+      properties:
+        # Direct distribution (open decision): no App Sandbox, so SMC sensors and libproc work.
+        com.apple.security.app-sandbox: false
+        com.apple.security.application-groups: [$(TEAM_ID).com.example.macstats.shared]
+  MonitorWidgets:
+    type: app-extension
+    platform: macOS
+    sources: [MonitorWidgets]
+    dependencies:
+      - package: MonitorCore
+        product: MonitorCore
+    info:
+      path: MonitorWidgets/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: MonitorWidgets/MonitorWidgets.entitlements
+      properties:
+        # WidgetKit extensions must be sandboxed; they only read the snapshot the app writes.
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [$(TEAM_ID).com.example.macstats.shared]
