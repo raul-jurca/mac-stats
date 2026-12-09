@@ -10,6 +10,26 @@ public struct MetricValues: Equatable, Sendable {
     public var storage: StorageUsage?
     public var network: NetworkRate?
     public var sensors: SensorReadings?
+    public var unavailable: Set<Metric> = []
+
+    public enum Availability: Equatable, Sendable { case available, waiting, unavailable }
+
+    /// "Waiting" until the first reading; "unavailable" when this Mac does not provide the value
+    /// (no battery, no fans, sensors blocked), so the interface can say so instead of a dash forever.
+    public func availability(_ metric: Metric) -> Availability {
+        let present = switch metric {
+        case .cpu: cpu != nil
+        case .memory: memory != nil
+        case .gpu: gpu != nil
+        case .battery: battery != nil
+        case .storage: storage != nil
+        case .network: network != nil
+        case .temperature: temperature != nil
+        case .fans: fastestFan != nil
+        }
+        if present { return .available }
+        return unavailable.contains(metric) ? .unavailable : .waiting
+    }
 
     public init(cpu: CPUUsage? = nil, memory: MemoryUsage? = nil, gpu: GPUUsage? = nil, battery: BatteryStatus? = nil,
                 storage: StorageUsage? = nil, network: NetworkRate? = nil, sensors: SensorReadings? = nil) {
@@ -115,6 +135,8 @@ extension Metric {
 
 extension Store {
     public var values: MetricValues {
-        MetricValues(cpu: cpu, memory: memory, gpu: gpu, battery: battery, storage: storage, network: network, sensors: sensors)
+        var values = MetricValues(cpu: cpu, memory: memory, gpu: gpu, battery: battery, storage: storage, network: network, sensors: sensors)
+        values.unavailable = unavailable
+        return values
     }
 }

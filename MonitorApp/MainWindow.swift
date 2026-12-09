@@ -71,16 +71,25 @@ struct InfoBar: View {
     @Binding var editing: Bool
 
     var body: some View {
-        let items = model.store.values.infoBarItems(model.preferences)
+        let values = model.store.values
+        let items = values.infoBarItems(model.preferences)
         HStack(spacing: 4) {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.metric.title)
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.secondaryText)
-                    Text(item.text)
-                        .font(.system(size: 17, weight: .semibold))
-                        .monospacedDigit()
+                    if values.availability(item.metric) == .unavailable {
+                        Text("Not available")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Theme.secondaryText)
+                            .frame(minHeight: 22)
+                            .help(Text(unavailableReason(item.metric)))
+                    } else {
+                        Text(item.text)
+                            .font(.system(size: 17, weight: .semibold))
+                            .monospacedDigit()
+                    }
                     PercentBar(fraction: item.fraction).padding(.top, 4)
                 }
                 .padding(.vertical, 6)
@@ -88,7 +97,8 @@ struct InfoBar: View {
                 .frame(minWidth: 104, maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(item.metric.title))
-                .accessibilityValue(Text(item.text))
+                .accessibilityValue(values.availability(item.metric) == .unavailable
+                                    ? Text(unavailableReason(item.metric)) : Text(item.text))
             }
             Button(editing ? "Done" : "Customize") { editing.toggle() }
                 .buttonStyle(PillButtonStyle())
@@ -160,5 +170,16 @@ struct WindowColumns: View {
             AppListSection(model: model)
             FootprintCard(model: model)
         }
+    }
+}
+
+/// Why a value is missing, for tooltips and VoiceOver.
+func unavailableReason(_ metric: Metric) -> LocalizedStringResource {
+    switch metric {
+    case .battery: "This Mac has no battery."
+    case .fans: "This Mac has no fans, or does not report them."
+    case .temperature: "This Mac does not report temperatures to apps."
+    case .gpu: "This Mac does not report graphics use to apps."
+    default: "Not available on this Mac."
     }
 }

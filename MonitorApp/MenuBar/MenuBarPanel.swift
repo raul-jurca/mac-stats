@@ -22,7 +22,9 @@ struct MenuBarPanel: View {
                         HStack {
                             Text(metric.title)
                             Spacer()
-                            Text(values.fraction(metric).map { Format.percent($0) } ?? "—")
+                            Text(values.availability(metric) == .unavailable
+                                 ? String(localized: "n/a")
+                                 : values.fraction(metric).map { Format.percent($0) } ?? "—")
                                 .foregroundStyle(Theme.secondaryText)
                                 .monospacedDigit()
                         }

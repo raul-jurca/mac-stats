@@ -1,5 +1,6 @@
 #if DEBUG
 import AppKit
+import MonitorCore
 import SwiftUI
 
 /// Debug-only: `Mac Stats --render-snapshots <dir>` renders the app's views offscreen with live
@@ -16,6 +17,9 @@ enum DebugSnapshots {
         guard let directory = outputDirectory else { return }
         model.windowState = .visible
         model.panelOpen = true
+        if ProcessInfo.processInfo.arguments.contains("--simulate-missing-sensors") {
+            model.preferences.windowBar = Set(Metric.allCases)
+        }
         // Let a few readings arrive so the views show real values.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

@@ -45,7 +45,16 @@ final class AppModel {
         preferences = PreferencesStore().load()
         launchAtLogin = SMAppService.mainApp.status == .enabled
         let store = store
-        scheduler = Scheduler { reading in
+        var readers = TierReaders.live()
+        #if DEBUG
+        // Debug: `--simulate-missing-sensors` behaves like a Mac without SMC sensors or a battery.
+        if ProcessInfo.processInfo.arguments.contains("--simulate-missing-sensors") {
+            let slow = readers.slow
+            readers.sensors = { nil }
+            readers.slow = { metrics in var reading = slow(metrics); reading.battery = nil; return reading }
+        }
+        #endif
+        scheduler = Scheduler(readers: readers) { reading in
             DispatchQueue.main.async { MainActor.assumeIsolated { store.apply(reading) } }
         }
         updateScheduler()

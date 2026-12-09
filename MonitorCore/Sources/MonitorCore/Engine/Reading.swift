@@ -4,11 +4,14 @@ public struct FastReading: Equatable, Sendable {
     public var cpu: CPUUsage?
     public var memory: MemoryUsage?
     public var network: NetworkRate?
+    /// Metrics this reading tried to read; a nil value among them means "not available here".
+    public var requested: Set<Metric>
 
-    public init(cpu: CPUUsage?, memory: MemoryUsage?, network: NetworkRate?) {
+    public init(cpu: CPUUsage?, memory: MemoryUsage?, network: NetworkRate?, requested: Set<Metric> = []) {
         self.cpu = cpu
         self.memory = memory
         self.network = network
+        self.requested = requested
     }
 }
 
@@ -16,11 +19,14 @@ public struct SlowReading: Equatable, Sendable {
     public var battery: BatteryStatus?
     public var storage: StorageUsage?
     public var gpu: GPUUsage?
+    /// Metrics this reading tried to read; a nil value among them means "not available here".
+    public var requested: Set<Metric>
 
-    public init(battery: BatteryStatus?, storage: StorageUsage?, gpu: GPUUsage?) {
+    public init(battery: BatteryStatus?, storage: StorageUsage?, gpu: GPUUsage?, requested: Set<Metric> = []) {
         self.battery = battery
         self.storage = storage
         self.gpu = gpu
+        self.requested = requested
     }
 }
 
@@ -69,12 +75,14 @@ public struct TierReaders {
                     if metrics.contains(.cpu), cpuUsage == nil { cpuUsage = cpu.sample() }
                     if metrics.contains(.network), rate == nil { rate = network.sample() }
                 }
-                return FastReading(cpu: cpuUsage, memory: metrics.contains(.memory) ? memory.sample() : nil, network: rate)
+                return FastReading(cpu: cpuUsage, memory: metrics.contains(.memory) ? memory.sample() : nil, network: rate,
+                                   requested: metrics.filter { $0.tier == .fast })
             },
             slow: { metrics in
                 SlowReading(battery: metrics.contains(.battery) ? battery.sample() : nil,
                             storage: metrics.contains(.storage) ? storage.sample() : nil,
-                            gpu: metrics.contains(.gpu) ? gpu.sample() : nil)
+                            gpu: metrics.contains(.gpu) ? gpu.sample() : nil,
+                            requested: metrics.filter { $0.tier == .slow })
             },
             sensors: { sensors.sample() },
             processes: { processes.sample() },

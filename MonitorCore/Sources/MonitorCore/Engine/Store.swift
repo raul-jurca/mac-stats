@@ -13,6 +13,8 @@ public final class Store {
     public private(set) var gpu: GPUUsage?
     public private(set) var sensors: SensorReadings?
     public private(set) var processes: ProcessSnapshot?
+    /// Metrics that were read and came back empty: this Mac does not provide them.
+    public private(set) var unavailable: Set<Metric> = []
 
     public private(set) var cpuHistory: RingBuffer<Double>
     public private(set) var memoryHistory: RingBuffer<Double>
@@ -36,12 +38,16 @@ public final class Store {
             network = fast.network
             if let cpu = fast.cpu { cpuHistory.append(cpu.total.total) }
             if let memory = fast.memory { memoryHistory.append(memory.fraction) }
+            track(fast.requested, present: [.cpu: fast.cpu != nil, .memory: fast.memory != nil, .network: fast.network != nil])
         case .slow(let slow):
             battery = slow.battery
             storage = slow.storage
             gpu = slow.gpu
+            track(slow.requested, present: [.battery: slow.battery != nil, .storage: slow.storage != nil, .gpu: slow.gpu != nil])
         case .sensors(let sensors):
             self.sensors = sensors
+            track([.temperature, .fans], present: [.temperature: !(sensors?.temperatures.isEmpty ?? true),
+                                                  .fans: !(sensors?.fans.isEmpty ?? true)])
         case .processes(let snapshot):
             processes = snapshot
             var histories: [String: RingBuffer<Double>] = [:]
@@ -52,5 +58,13 @@ public final class Store {
             }
             appCPUHistory = histories
         }
+    }
+
+    private func track(_ requested: Set<Metric>, present: [Metric: Bool]) {
+        var next = unavailable
+        for metric in requested {
+            if present[metric] == true { next.remove(metric) } else { next.insert(metric) }
+        }
+        unavailable = next
     }
 }
