@@ -173,7 +173,9 @@ struct MeterCard: View {
 struct AppActions: View {
     let model: AppModel
     let app: AppUsage
-    @State private var confirming = false
+    /// Captured when "Force Quit" is pressed: confirming acts on exactly these processes, even
+    /// if the selection changes or the app exits while the dialog is open.
+    @State private var request: ForceQuitRequest?
     @State private var failure: String?
 
     var body: some View {
@@ -181,9 +183,14 @@ struct AppActions: View {
         let finderPath = app.finderPath(executable: executable)
         GlassEffectContainer {
             HStack(spacing: 8) {
-                Button("Force Quit") { confirming = true }
+                Button("Force Quit") {
+                    request = ForceQuitRequest(app: app, ownPid: getpid(), isRunningApp: Self.isRunningApp,
+                                               startTime: ProcessIdentity.startTime(pid:))
+                }
                     .buttonStyle(GlassPillStyle(foreground: Theme.red))
                     .disabled(target == .refuse)
+                    .help(target == .refuse ? Text("Part of macOS or of Mac Stats itself. Use Activity Monitor if you must end it.") : Text(""))
+                    .accessibilityHint(target == .refuse ? Text("Part of macOS or of Mac Stats itself. Use Activity Monitor if you must end it.") : Text(""))
                 Button("Show in Finder") {
                     if let finderPath { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: finderPath)]) }
                 }
@@ -191,10 +198,12 @@ struct AppActions: View {
                 .disabled(finderPath == nil)
             }
         }
-        .confirmationDialog(Text("Force quit \(app.name)?"), isPresented: $confirming) {
-            Button("Force Quit", role: .destructive) { forceQuit() }
+        .confirmationDialog(Text("Force quit \(request?.name ?? app.name)?"),
+                            isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } }),
+                            presenting: request) { request in
+            Button("Force Quit", role: .destructive) { forceQuit(request) }
             Button("Cancel", role: .cancel) {}
-        } message: {
+        } message: { _ in
             Text("Unsaved changes in this app will be lost.")
         }
         .alert(Text("Could not force quit \(app.name)"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
@@ -204,11 +213,15 @@ struct AppActions: View {
         }
     }
 
+    private static func isRunningApp(_ pid: Int32) -> Bool { NSRunningApplication(processIdentifier: pid) != nil }
+
     private var target: ForceQuitTarget {
-        ForceQuitTarget.resolve(app, ownPid: getpid()) { NSRunningApplication(processIdentifier: $0) != nil }
+        ForceQuitTarget.resolve(app, ownPid: getpid(), isRunningApp: Self.isRunningApp)
     }
 
-    private func forceQuit() {
+    private func forceQuit(_ request: ForceQuitRequest) {
+        // Only processes that are still the ones captured; nothing if the app already exited.
+        guard let target = request.confirmed(startTime: ProcessIdentity.startTime(pid:)) else { return }
         switch target {
         case .refuse:
             return
