@@ -138,11 +138,26 @@ struct InfoBarEditor: View {
     }
 }
 
-/// Placeholder columns; filled in by the app list, details and footprint card.
+/// Left: app list (and the footprint card); right: details for the selected app.
 struct WindowColumns: View {
     let model: AppModel
 
     var body: some View {
-        EmptyView()
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 20) {
+                leftColumn.frame(width: 400)
+                AppDetailsPanel(model: model).frame(minWidth: 520)
+            }
+            VStack(spacing: 20) {
+                leftColumn
+                AppDetailsPanel(model: model)
+            }
+        }
+    }
+
+    private var leftColumn: some View {
+        VStack(spacing: 20) {
+            AppListSection(model: model)
+        }
     }
 }

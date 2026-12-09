@@ -27,6 +27,14 @@ final class AppModel {
     /// Regular apps with a Dock presence, for the window header.
     private(set) var openAppCount = 0
 
+    /// The app picked in the list; nil means "the top app".
+    var selectedApp: String?
+
+    func selectedAppID(in apps: [AppUsage]) -> String? {
+        if let selectedApp, apps.contains(where: { $0.id == selectedApp }) { return selectedApp }
+        return apps.first?.id
+    }
+
     /// True while the window is hidden and the user asked to pause.
     var isPaused: Bool { windowState == .hidden && preferences.pauseWhenHidden }
 

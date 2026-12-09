@@ -1,0 +1,176 @@
+import Charts
+import MonitorCore
+import SwiftUI
+
+/// Details for the selected app: meters with percentage bars, processor history and facts.
+struct AppDetailsPanel: View {
+    @Bindable var model: AppModel
+
+    var body: some View {
+        let apps = model.store.processes?.apps ?? []
+        Group {
+            if let id = model.selectedAppID(in: apps), let app = apps.first(where: { $0.id == id }) {
+                content(app: app, apps: apps)
+            } else {
+                Text("No app selected")
+                    .foregroundStyle(Theme.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 200)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))
+    }
+
+    @ViewBuilder
+    private func content(app: AppUsage, apps: [AppUsage]) -> some View {
+        let detail = AppDetail(app: app, allApps: apps, context: .current)
+        VStack(alignment: .leading, spacing: 20) {
+            header(detail)
+            AppActions(model: model, app: app)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
+                ForEach(detail.meters) { MeterCard(meter: $0) }
+            }
+            history(app: app)
+            facts(detail)
+        }
+    }
+
+    private func header(_ detail: AppDetail) -> some View {
+        HStack(spacing: 16) {
+            AppIcon(name: detail.row.name, initials: detail.row.initials, bundlePath: detail.row.bundlePath, size: 56)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(detail.row.name)
+                    .font(.system(size: 28, weight: .bold))
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Text(meta(detail))
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            Spacer()
+            Text(detail.isHighUsage ? "High usage" : "Normal usage")
+                .font(.system(size: 13, weight: .semibold))
+                .padding(.vertical, 4)
+                .padding(.horizontal, 12)
+                .background(detail.isHighUsage ? Theme.orange.opacity(0.18) : Theme.selected, in: Capsule())
+                .foregroundStyle(detail.isHighUsage ? Theme.orange : .white)
+        }
+    }
+
+    private func meta(_ detail: AppDetail) -> String {
+        var parts: [String] = []
+        if let launch = NSRunningApplication(processIdentifier: detail.row.pid)?.launchDate {
+            parts.append(String(localized: "Started: \(launch.formatted(date: .omitted, time: .shortened))"))
+        }
+        parts.append(String(localized: "\(detail.processCount) processes"))
+        parts.append("Apple Silicon")
+        return parts.joined(separator: " · ")
+    }
+
+    private func history(app: AppUsage) -> some View {
+        let shares = model.store.appCPUHistory[app.id].map {
+            AppDetail.historyShares($0, coreCount: AppContext.current.coreCount)
+        } ?? []
+        let seconds = shares.count * model.preferences.fastInterval.rawValue
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Processor · last \(seconds) seconds")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.secondaryText)
+            Chart(Array(shares.enumerated()), id: \.offset) { point in
+                LineMark(x: .value("Sample", point.offset), y: .value("Processor", point.element))
+                    .foregroundStyle(Theme.accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis {
+                AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+                    AxisGridLine().foregroundStyle(Theme.separator)
+                }
+            }
+            .chartYScale(domain: 0...max(shares.max() ?? 0.01, 0.01) * 1.2)
+            .chartXScale(domain: 0...max(shares.count - 1, 1))
+            .frame(height: 120)
+            .accessibilityLabel(Text("Processor use over time for the selected app"))
+        }
+    }
+
+    private func facts(_ detail: AppDetail) -> some View {
+        let items: [(LocalizedStringResource, String)] = [
+            ("Process ID", String(detail.row.pid)),
+            ("Threads", String(detail.row.threads)),
+            ("Disk activity", detail.diskText),
+            ("Power", detail.wattsText),
+            ("Helper processes", String(max(detail.processCount - 1, 0))),
+            ("Kind", detail.row.bundlePath == nil ? String(localized: "Background process") : String(localized: "App")),
+        ]
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 24)], spacing: 0) {
+            ForEach(items.indices, id: \.self) { index in
+                VStack(spacing: 0) {
+                    Divider().overlay(Theme.separator)
+                    HStack {
+                        Text(items[index].0).foregroundStyle(Theme.secondaryText)
+                        Spacer()
+                        Text(items[index].1).fontWeight(.semibold).monospacedDigit()
+                    }
+                    .font(.system(size: 15))
+                    .frame(minHeight: 44)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+struct MeterCard: View {
+    let meter: AppDetail.Meter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.system(size: 15)).foregroundStyle(Theme.secondaryText)
+                Spacer()
+                Text(meter.valueText).font(.system(size: 22, weight: .bold)).monospacedDigit()
+            }
+            HStack(spacing: 12) {
+                PercentBar(fraction: meter.fraction, height: 8)
+                Text(Format.percent(meter.fraction))
+                    .font(.system(size: 17, weight: .semibold))
+                    .monospacedDigit()
+                    .frame(width: 48, alignment: .trailing)
+            }
+            Text(caption).font(.system(size: 13)).foregroundStyle(Theme.secondaryText)
+        }
+        .padding(16)
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text("\(meter.valueText), \(Format.percent(meter.fraction)) \(String(localized: caption))"))
+    }
+
+    private var title: LocalizedStringResource {
+        switch meter.metric {
+        case .processor: "Processor"
+        case .memory: "Memory"
+        case .energy: "Energy"
+        case .disk: "Disk"
+        }
+    }
+
+    private var caption: LocalizedStringResource {
+        switch meter.caption {
+        case .ofTotalCapacity: "of total capacity"
+        case .ofTotalMemory(let total): "of \(total)"
+        case .ofAppsEnergy: "of app energy use"
+        case .ofAppsDisk: "of app disk activity"
+        }
+    }
+}
+
+/// Filled in with Force Quit and Show in Finder in phase 3c.
+struct AppActions: View {
+    let model: AppModel
+    let app: AppUsage
+    var body: some View { EmptyView() }
+}
