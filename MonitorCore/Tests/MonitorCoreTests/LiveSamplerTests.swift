@@ -33,3 +33,19 @@ import Testing
         #expect(rate.bytesInPerSecond >= 0)
     }
 }
+
+@Suite struct LiveProcessSamplerTests {
+    @Test func seesOwnProcessWithMemoryAndCPU() throws {
+        let sampler = ProcessSampler()
+        _ = sampler.sample()
+        let deadline = Date().addingTimeInterval(0.3)
+        var spin = 0.0
+        while Date() < deadline { spin += sin(spin) } // burn CPU so the delta is visible
+        let snapshot = try #require(sampler.sample())
+        let me = try #require(snapshot.processes.first { $0.pid == getpid() })
+        #expect(me.memory > 0)
+        #expect(me.threads > 0)
+        #expect(me.cpuCores > 0.3, "spun ~0.3 s, got \(me.cpuCores) cores, spin \(spin)")
+        #expect(!snapshot.apps.isEmpty)
+    }
+}

@@ -35,7 +35,7 @@ public final class NetworkSampler: Sampler {
                     let message = raw.loadUnaligned(fromByteOffset: offset, as: if_msghdr2.self)
                     var nameBuffer = [CChar](repeating: 0, count: Int(IF_NAMESIZE))
                     if if_indextoname(UInt32(message.ifm_index), &nameBuffer) != nil {
-                        let name = String(decoding: nameBuffer.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
+                        let name = String(nulTerminated: nameBuffer)
                         if (message.ifm_flags & IFF_LOOPBACK) == 0 {
                             result[name] = InterfaceCounters(bytesIn: message.ifm_data.ifi_ibytes,
                                                              bytesOut: message.ifm_data.ifi_obytes)
