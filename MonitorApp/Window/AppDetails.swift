@@ -168,9 +168,79 @@ struct MeterCard: View {
     }
 }
 
-/// Filled in with Force Quit and Show in Finder in phase 3c.
+/// "Force Quit" (after confirmation) and "Show in Finder". The only Liquid Glass in the window:
+/// these buttons rarely redraw (plan section 5).
 struct AppActions: View {
     let model: AppModel
     let app: AppUsage
-    var body: some View { EmptyView() }
+    @State private var confirming = false
+    @State private var failure: String?
+
+    var body: some View {
+        let executable = model.store.processes?.processes.first { $0.pid == app.mainPid }?.path ?? ""
+        let finderPath = app.finderPath(executable: executable)
+        GlassEffectContainer {
+            HStack(spacing: 8) {
+                Button("Force Quit") { confirming = true }
+                    .buttonStyle(GlassPillStyle(foreground: Theme.red))
+                    .disabled(target == .refuse)
+                Button("Show in Finder") {
+                    if let finderPath { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: finderPath)]) }
+                }
+                .buttonStyle(GlassPillStyle(foreground: .white))
+                .disabled(finderPath == nil)
+            }
+        }
+        .confirmationDialog(Text("Force quit \(app.name)?"), isPresented: $confirming) {
+            Button("Force Quit", role: .destructive) { forceQuit() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Unsaved changes in this app will be lost.")
+        }
+        .alert(Text("Could not force quit \(app.name)"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(failure ?? "")
+        }
+    }
+
+    private var target: ForceQuitTarget {
+        ForceQuitTarget.resolve(app, ownPid: getpid()) { NSRunningApplication(processIdentifier: $0) != nil }
+    }
+
+    private func forceQuit() {
+        switch target {
+        case .refuse:
+            return
+        case .terminateApp(let pid):
+            if NSRunningApplication(processIdentifier: pid)?.forceTerminate() != true {
+                failure = String(localized: "The app did not respond to the request.")
+            }
+        case .kill(let pids):
+            let failed = pids.filter { Darwin.kill($0, SIGKILL) != 0 }
+            if !failed.isEmpty {
+                failure = String(localized: "It belongs to another user or to the system. Use Activity Monitor with administrator rights.")
+            }
+        }
+    }
+}
+
+struct GlassPillStyle: ButtonStyle {
+    var foreground: Color
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func makeBody(configuration: Configuration) -> some View {
+        let label = configuration.label
+            .font(.system(size: 17, weight: .semibold))
+            .padding(.horizontal, 18)
+            .frame(minHeight: 44)
+            .foregroundStyle(foreground.opacity(isEnabled ? 1 : 0.4))
+            .contentShape(Capsule())
+        if reduceTransparency {
+            label.background(Theme.raised, in: Capsule())
+        } else {
+            label.glassEffect(.regular.interactive(), in: Capsule())
+        }
+    }
 }

@@ -158,6 +158,7 @@ struct WindowColumns: View {
     private var leftColumn: some View {
         VStack(spacing: 20) {
             AppListSection(model: model)
+            FootprintCard(model: model)
         }
     }
 }
