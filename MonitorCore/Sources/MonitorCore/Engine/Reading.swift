@@ -37,13 +37,18 @@ public struct TierReaders {
     public var slow: (Set<Metric>) -> SlowReading
     public var sensors: () -> SensorReadings?
     public var processes: () -> ProcessSnapshot?
+    /// Called when metrics leave the demand (and with `true` when the process tier stops), so
+    /// delta samplers drop their baseline instead of averaging over the paused period.
+    public var reset: (_ stoppedMetrics: Set<Metric>, _ processesStopped: Bool) -> Void
 
     public init(fast: @escaping (Set<Metric>) -> FastReading, slow: @escaping (Set<Metric>) -> SlowReading,
-                sensors: @escaping () -> SensorReadings?, processes: @escaping () -> ProcessSnapshot?) {
+                sensors: @escaping () -> SensorReadings?, processes: @escaping () -> ProcessSnapshot?,
+                reset: @escaping (_ stoppedMetrics: Set<Metric>, _ processesStopped: Bool) -> Void = { _, _ in }) {
         self.fast = fast
         self.slow = slow
         self.sensors = sensors
         self.processes = processes
+        self.reset = reset
     }
 
     public static func live() -> TierReaders {
@@ -62,6 +67,11 @@ public struct TierReaders {
                             gpu: metrics.contains(.gpu) ? gpu.sample() : nil)
             },
             sensors: { sensors.sample() },
-            processes: { processes.sample() })
+            processes: { processes.sample() },
+            reset: { metrics, processesStopped in
+                if metrics.contains(.cpu) { cpu.reset() }
+                if metrics.contains(.network) { network.reset() }
+                if processesStopped { processes.reset() }
+            })
     }
 }

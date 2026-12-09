@@ -68,3 +68,48 @@ import Testing
         #expect((0...1).contains(usage.fraction))
     }
 }
+
+/// After a pause, the first reading must not average over the whole paused period.
+@Suite struct SamplerResetTests {
+    @Test func cpuNeedsAFreshBaselineAfterReset() {
+        let sampler = CPUSampler()
+        _ = sampler.sample()
+        sampler.reset()
+        #expect(sampler.sample() == nil)
+    }
+
+    @Test func networkNeedsAFreshBaselineAfterReset() {
+        let sampler = NetworkSampler()
+        _ = sampler.sample()
+        sampler.reset()
+        #expect(sampler.sample() == nil)
+    }
+
+    @Test func processRatesAreZeroAfterReset() throws {
+        let sampler = ProcessSampler()
+        _ = sampler.sample()
+        let deadline = Date().addingTimeInterval(0.2)
+        var spin = 0.0
+        while Date() < deadline { spin += sin(spin) }
+        sampler.reset()
+        let me = try #require(sampler.sample()?.processes.first { $0.pid == getpid() })
+        #expect(me.cpuCores == 0, "spin \(spin)")
+    }
+}
+
+@Suite struct NetworkInterfaceNameTests {
+    /// Interface names from the routing message must match what getifaddrs reports.
+    @Test func namesMatchGetifaddrsLinkInterfaces() throws {
+        var expected = Set<String>()
+        var list: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0, let first = list else { return }
+        defer { freeifaddrs(list) }
+        for entry in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let ifa = entry.pointee
+            guard ifa.ifa_addr?.pointee.sa_family == UInt8(AF_LINK), (ifa.ifa_flags & UInt32(IFF_LOOPBACK)) == 0 else { continue }
+            expected.insert(String(cString: ifa.ifa_name))
+        }
+        let counters = try #require(NetworkSampler.readCounters())
+        #expect(Set(counters.keys) == expected)
+    }
+}

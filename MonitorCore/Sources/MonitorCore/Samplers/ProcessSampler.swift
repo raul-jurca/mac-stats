@@ -26,6 +26,12 @@ public final class ProcessSampler: Sampler {
 
     public init() {}
 
+    /// Forget the baseline: the next snapshot has zero rates instead of averages over a pause.
+    public func reset() {
+        previous = [:]
+        previousTime = nil
+    }
+
     /// Always returns a snapshot; on the first call every rate is zero.
     public func sample() -> ProcessSnapshot? {
         let pids = listPids()

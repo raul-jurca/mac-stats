@@ -28,7 +28,9 @@ public final class Scheduler: @unchecked Sendable {
         queue.async { self.apply(plan) }
     }
 
+    /// Cancels every timer and waits for a reading in progress to finish. Do not call it from `sink`.
     public func stop() {
+        dispatchPrecondition(condition: .notOnQueue(queue))
         queue.sync {
             for timer in timers.values { timer.source.cancel() }
             timers.removeAll()
@@ -36,11 +38,21 @@ public final class Scheduler: @unchecked Sendable {
     }
 
     private func apply(_ plan: SchedulePlan) {
+        let previousMetrics = metrics
+        let processesWereRunning = timers[.processes] != nil
         metrics = plan.metrics
+
+        let stopped = previousMetrics.subtracting(plan.metrics)
+        let processesStopped = processesWereRunning && plan.intervals[.processes] == nil
+        if !stopped.isEmpty || processesStopped { readers.reset(stopped, processesStopped) }
+
         for (tier, timer) in timers where plan.intervals[tier] != timer.interval {
             timer.source.cancel()
             timers[tier] = nil
         }
+        // A metric that joins a tier whose timer keeps running is read now, not a full interval later.
+        let added = plan.metrics.subtracting(previousMetrics)
+        for tier in Set(added.map(\.tier)) where timers[tier] != nil { read(tier) }
         for (tier, interval) in plan.intervals where timers[tier] == nil {
             timers[tier] = (interval, makeTimer(tier: tier, interval: interval))
         }
@@ -53,7 +65,7 @@ public final class Scheduler: @unchecked Sendable {
         }
         source.schedule(deadline: .now(), repeating: .nanoseconds(nanoseconds(interval)),
                         leeway: .nanoseconds(nanoseconds(SchedulePlan.tolerance(for: interval))))
-        source.setEventHandler { [unowned self] in self.read(tier) }
+        source.setEventHandler { [weak self] in self?.read(tier) }
         source.resume()
         return source
     }

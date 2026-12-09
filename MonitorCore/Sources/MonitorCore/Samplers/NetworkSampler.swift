@@ -7,6 +7,9 @@ public final class NetworkSampler: Sampler {
 
     public init() {}
 
+    /// Forget the baseline, so the next call starts a fresh interval instead of averaging over a pause.
+    public func reset() { previous = nil }
+
     public func sample() -> NetworkRate? {
         guard let counters = Self.readCounters() else { return nil }
         let now = ContinuousClock.now
@@ -31,15 +34,22 @@ public final class NetworkSampler: Sampler {
             while offset + MemoryLayout<if_msghdr>.size <= length {
                 let header = raw.loadUnaligned(fromByteOffset: offset, as: if_msghdr.self)
                 guard header.ifm_msglen > 0 else { break }
-                if Int32(header.ifm_type) == RTM_IFINFO2 {
+                let messageEnd = offset + Int(header.ifm_msglen)
+                let nameOffset = offset + MemoryLayout<if_msghdr2>.size
+                // The link-level address (sockaddr_dl) that follows the header carries the name,
+                // which avoids one if_indextoname call (a getifaddrs walk) per interface per tick.
+                if Int32(header.ifm_type) == RTM_IFINFO2, messageEnd <= length,
+                   nameOffset + MemoryLayout<sockaddr_dl>.size <= messageEnd {
                     let message = raw.loadUnaligned(fromByteOffset: offset, as: if_msghdr2.self)
-                    var nameBuffer = [CChar](repeating: 0, count: Int(IF_NAMESIZE))
-                    if if_indextoname(UInt32(message.ifm_index), &nameBuffer) != nil {
-                        let name = String(nulTerminated: nameBuffer)
-                        if (message.ifm_flags & IFF_LOOPBACK) == 0 {
-                            result[name] = InterfaceCounters(bytesIn: message.ifm_data.ifi_ibytes,
-                                                             bytesOut: message.ifm_data.ifi_obytes)
-                        }
+                    let link = raw.loadUnaligned(fromByteOffset: nameOffset, as: sockaddr_dl.self)
+                    let nameStart = nameOffset + MemoryLayout.offset(of: \sockaddr_dl.sdl_data)!
+                    let nameLength = Int(link.sdl_nlen)
+                    if (message.ifm_flags & IFF_LOOPBACK) == 0, Int32(link.sdl_family) == AF_LINK,
+                       nameLength > 0, nameStart + nameLength <= messageEnd {
+                        let name = String(decoding: UnsafeRawBufferPointer(rebasing: raw[nameStart..<nameStart + nameLength]),
+                                          as: UTF8.self)
+                        result[name] = InterfaceCounters(bytesIn: message.ifm_data.ifi_ibytes,
+                                                         bytesOut: message.ifm_data.ifi_obytes)
                     }
                 }
                 offset += Int(header.ifm_msglen)

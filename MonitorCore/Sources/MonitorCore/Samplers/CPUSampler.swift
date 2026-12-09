@@ -6,6 +6,9 @@ public final class CPUSampler: Sampler {
 
     public init() {}
 
+    /// Forget the baseline, so the next call starts a fresh interval instead of averaging over a pause.
+    public func reset() { previous = nil }
+
     public func sample() -> CPUUsage? {
         guard let current = Self.readTicks() else { return nil }
         defer { previous = current }
