@@ -49,3 +49,22 @@ import Testing
         #expect(!snapshot.apps.isEmpty)
     }
 }
+
+/// Undocumented sources: they may be missing on some Macs, so absence is allowed,
+/// but whatever is returned must be plausible.
+@Suite struct LiveUndocumentedSamplerTests {
+    @Test func smcReadingsArePlausibleWhenPresent() {
+        guard let readings = SMCSensorSampler().sample() else { return }
+        for reading in readings.temperatures {
+            #expect(TemperatureReading.isPlausible(reading.celsius), "\(reading.key) = \(reading.celsius)")
+        }
+        for fan in readings.fans {
+            #expect(fan.rpm >= 0 && fan.rpm < 10_000)
+        }
+    }
+
+    @Test func gpuUtilizationIsAFractionWhenPresent() {
+        guard let usage = GPUSampler().sample() else { return }
+        #expect((0...1).contains(usage.fraction))
+    }
+}
