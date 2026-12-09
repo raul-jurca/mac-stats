@@ -20,6 +20,6 @@ import Testing
     }
 
     @Test func temperatureHasNoDecimals() {
-        #expect(Format.celsius(47.6) == "48°C")
+        #expect(Format.celsius(47.6) == "48 °C")
     }
 }

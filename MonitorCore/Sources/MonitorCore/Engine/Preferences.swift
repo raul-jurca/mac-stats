@@ -74,3 +74,10 @@ public struct PreferencesStore: @unchecked Sendable {
         if let data = try? JSONEncoder().encode(prefs) { defaults.set(data, forKey: Self.key) }
     }
 }
+
+extension Demand {
+    public init(preferences: Preferences, window: WindowState) {
+        self.init(menuBar: preferences.menuBar, window: window, windowBar: preferences.windowBar,
+                  pauseWhenHidden: preferences.pauseWhenHidden)
+    }
+}

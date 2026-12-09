@@ -26,6 +26,14 @@ public enum Format {
     }
 
     public static func celsius(_ value: Double) -> String {
-        "\(Int(value.rounded()))°C"
+        "\(Int(value.rounded())) °C"
     }
+
+    /// Locale-aware number with a fixed number of decimals, rounding halves away from zero.
+    public static func decimal(_ value: Double, digits: Int, locale: Locale = .autoupdatingCurrent) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)).rounded(rule: .toNearestOrAwayFromZero).locale(locale))
+    }
+
+    static let gibibyte = 1_073_741_824.0
+    static let mebibyte = 1_048_576.0
 }

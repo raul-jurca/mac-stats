@@ -39,3 +39,11 @@ import Testing
         #expect(SchedulePlan.tolerance(for: .seconds(15)) == .milliseconds(1500))
     }
 }
+
+@Suite struct DemandFromPreferencesTests {
+    @Test func demandCarriesTheUsersChoices() {
+        let prefs = Preferences(menuBar: [.gpu], windowBar: [.fans], fastInterval: .five, pauseWhenHidden: false)
+        let demand = Demand(preferences: prefs, window: .hidden)
+        #expect(demand == Demand(menuBar: [.gpu], window: .hidden, windowBar: [.fans], pauseWhenHidden: false))
+    }
+}
