@@ -24,7 +24,17 @@ To reproduce: `cd MonitorCore && swift build -c release && .build/release/monito
 | Fast tier (processor, memory, network) every 1 s, for 30 s | 0.25% | 2.1 MB |
 | Fast tier plus the process list every 1 s, for 30 s | 1.19% | 3.6 MB |
 
-Both fit the section 5 budget (0.5% menu bar only, 3% with the window open) and leave room for the interface. The network read is most of the fast-tier cost. If the menu bar budget gets tight, it is the first thing to optimize.
+With the real scheduler and default settings (`monitor-probe --engine 30`, 1 s interval, menu bar showing processor, memory and battery; info bar on its five defaults):
+
+| Section 5 scenario | Processor (of one core) | Footprint | Budget |
+|---|---|---|---|
+| Menu bar only | 0.018% | 2.3 MB | under 0.5% |
+| Window open (processes and sensors running) | 0.52% | 4.4 MB | under 3% |
+| Window hidden, with pause | 0.021% | 4.4 MB | under 0.5% |
+
+The menu bar case is far below the plain fast-tier figure because the scheduler reads only what is displayed: with the default menu bar it skips the network read.
+
+All of these fit the section 5 budget (0.5% menu bar only, 3% with the window open) and leave room for the interface. The network read is most of the fast-tier cost. If the menu bar budget gets tight, it is the first thing to optimize.
 
 ## Decisions and follow-ups for the plan
 

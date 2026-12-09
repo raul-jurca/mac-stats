@@ -117,8 +117,44 @@ func listSensors() {
     }
 }
 
+/// Runs the real scheduler with live readers for each section 5 scenario and reports its cost.
+func engine(seconds: Int) {
+    final class Counter: @unchecked Sendable {
+        let lock = NSLock()
+        var counts: [String: Int] = [:]
+        func add(_ reading: Reading) {
+            let name = switch reading {
+            case .fast: "fast"
+            case .slow: "slow"
+            case .sensors: "sensors"
+            case .processes: "processes"
+            }
+            lock.withLock { counts[name, default: 0] += 1 }
+        }
+    }
+    let scenarios: [(String, Demand)] = [
+        ("Menu bar only", Demand(menuBar: Metric.defaultMenuBar, window: .closed, windowBar: Metric.defaultWindowBar, pauseWhenHidden: true)),
+        ("Window open", Demand(menuBar: Metric.defaultMenuBar, window: .visible, windowBar: Metric.defaultWindowBar, pauseWhenHidden: true)),
+        ("Window hidden, paused", Demand(menuBar: Metric.defaultMenuBar, window: .hidden, windowBar: Metric.defaultWindowBar, pauseWhenHidden: true)),
+    ]
+    for (name, demand) in scenarios {
+        let counter = Counter()
+        let scheduler = Scheduler { counter.add($0) }
+        let start = ownUsage()
+        scheduler.update(demand, fastInterval: .one)
+        Thread.sleep(forTimeInterval: Double(seconds))
+        scheduler.stop()
+        let end = ownUsage()
+        let cpuPercent = (end.cpuSeconds - start.cpuSeconds) / Double(seconds) * 100
+        let counts = counter.lock.withLock { counter.counts.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" } }
+        print("\(name.padding(toLength: 22, withPad: " ", startingAt: 0)) \(String(format: "%.3f", cpuPercent))% of one core, footprint \(Format.bytes(end.footprint)), readings: \(counts.joined(separator: ", "))")
+    }
+}
+
 let args = CommandLine.arguments
-if args.contains("--sensors") {
+if let index = args.firstIndex(of: "--engine"), index + 1 < args.count, let seconds = Int(args[index + 1]) {
+    engine(seconds: seconds)
+} else if args.contains("--sensors") {
     listSensors()
 } else if let index = args.firstIndex(of: "--budget"), index + 1 < args.count, let seconds = Int(args[index + 1]) {
     budget(seconds: seconds, withProcesses: false)
