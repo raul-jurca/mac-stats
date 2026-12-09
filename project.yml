@@ -12,6 +12,8 @@ settings:
     ARCHS: arm64                         # Apple Silicon only in v1
     DEVELOPMENT_TEAM: ""                 # TODO: set for signing
     ENABLE_HARDENED_RUNTIME: YES         # required for notarization
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
 packages:
   MonitorCore:
     path: MonitorCore
@@ -20,6 +22,10 @@ targets:
     type: application
     platform: macOS
     sources: [MonitorApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.macstats
+        PRODUCT_NAME: Mac Stats
     dependencies:
       - package: MonitorCore
         product: MonitorCore
@@ -35,11 +41,14 @@ targets:
       properties:
         # Direct distribution (open decision): no App Sandbox, so SMC sensors and libproc work.
         com.apple.security.app-sandbox: false
-        com.apple.security.application-groups: [$(TEAM_ID).com.example.macstats.shared]
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)com.example.macstats.shared]
   MonitorWidgets:
     type: app-extension
     platform: macOS
     sources: [MonitorWidgets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.macstats.widgets
     dependencies:
       - package: MonitorCore
         product: MonitorCore
@@ -53,4 +62,4 @@ targets:
       properties:
         # WidgetKit extensions must be sandboxed; they only read the snapshot the app writes.
         com.apple.security.app-sandbox: true
-        com.apple.security.application-groups: [$(TEAM_ID).com.example.macstats.shared]
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)com.example.macstats.shared]
