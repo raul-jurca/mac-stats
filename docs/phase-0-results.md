@@ -32,6 +32,8 @@ With the real scheduler and default settings (`monitor-probe --engine 30`, 1 s i
 | Window open (processes and sensors running) | 0.52% | 4.4 MB | under 3% |
 | Window hidden, with pause | 0.021% | 4.4 MB | under 0.5% |
 
+Later the same day, with the machine busier (755 processes, Spotlight indexing), the "Window open" case measured 1.2% both before and after the review fixes: the process list's cost grows with the number of processes. That is still under the 3% budget.
+
 The menu bar case is far below the plain fast-tier figure because the scheduler reads only what is displayed: with the default menu bar it skips the network read.
 
 All of these fit the section 5 budget (0.5% menu bar only, 3% with the window open) and leave room for the interface. These figures were measured before the network read was optimized (about 3 ms down to 0.25 ms), so the fast tier now costs less.
