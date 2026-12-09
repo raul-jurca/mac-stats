@@ -251,6 +251,16 @@
         }
       }
     },
+    "Check for Updates…": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută actualizări…"
+          }
+        }
+      }
+    },
     "Choose which values the bar shows": {
       "localizations": {
         "ro": {

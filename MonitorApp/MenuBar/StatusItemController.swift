@@ -15,11 +15,14 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let openWindow: () -> Void
     private var lastWidest = ""
     private let openSettings: () -> Void
+    private let checkForUpdates: (() -> Void)?
 
-    init(model: AppModel, openWindow: @escaping () -> Void, openSettings: @escaping () -> Void) {
+    init(model: AppModel, openWindow: @escaping () -> Void, openSettings: @escaping () -> Void,
+         checkForUpdates: (() -> Void)? = nil) {
         self.model = model
         self.openWindow = openWindow
         self.openSettings = openSettings
+        self.checkForUpdates = checkForUpdates
         super.init()
         popover.behavior = .transient
         popover.delegate = self
@@ -59,7 +62,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             popover.contentViewController = NSHostingController(rootView: MenuBarPanel(
                 model: model,
                 openWindow: { [weak self] in self?.popover.performClose(nil); self?.openWindow() },
-                openSettings: { [weak self] in self?.popover.performClose(nil); self?.openSettings() })
+                openSettings: { [weak self] in self?.popover.performClose(nil); self?.openSettings() },
+                checkForUpdates: checkForUpdates.map { check in { [weak self] in self?.popover.performClose(nil); check() } })
                 .preferredColorScheme(.dark))
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()

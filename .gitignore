@@ -6,3 +6,4 @@ DerivedData/
 xcuserdata/
 MacStats.xcodeproj/
 build/
+/release/

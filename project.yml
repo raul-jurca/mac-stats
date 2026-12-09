@@ -21,6 +21,9 @@ settings:
 packages:
   MonitorCore:
     path: MonitorCore
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    majorVersion: 2.6.0
 targets:
   MonitorApp:
     type: application
@@ -35,6 +38,7 @@ targets:
     dependencies:
       - package: MonitorCore
         product: MonitorCore
+      - package: Sparkle
       - target: MonitorWidgets
         embed: true
     info:
@@ -43,6 +47,13 @@ targets:
         LSUIElement: true                # menu bar app; the main window opens on demand
         AppGroupTeamPrefix: $(TeamIdentifierPrefix)
         CFBundleDisplayName: Mac Stats
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)   # Sparkle compares this one
+        # Sparkle (phase 8). Set both before a release: docs/release.md.
+        SUFeedURL: https://example.com/macstats/appcast.xml   # TODO: the real download host
+        SUPublicEDKey: REPLACE_WITH_SPARKLE_PUBLIC_ED_KEY       # scripts/release/generate-keys.sh
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
     entitlements:
       path: MonitorApp/MonitorApp.entitlements
       properties:
@@ -63,6 +74,8 @@ targets:
       path: MonitorWidgets/Info.plist
       properties:
         AppGroupTeamPrefix: $(TeamIdentifierPrefix)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

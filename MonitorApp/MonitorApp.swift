@@ -19,12 +19,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     private var statusItem: StatusItemController?
     private lazy var mainWindow = MainWindowController(model: model)
+    private let updater = Updater()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         statusItem = StatusItemController(model: model,
                                           openWindow: { [weak self] in self?.mainWindow.show() },
-                                          openSettings: { AppDelegate.openSettings() })
+                                          openSettings: { AppDelegate.openSettings() },
+                                          checkForUpdates: updater.isAvailable ? { [weak self] in self?.updater.checkForUpdates() } : nil)
         if LaunchArguments.showWindow { mainWindow.show() }
         LaunchArguments.apply()
         #if DEBUG

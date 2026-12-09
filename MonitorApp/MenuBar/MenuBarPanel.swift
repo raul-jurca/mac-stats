@@ -7,6 +7,8 @@ struct MenuBarPanel: View {
     @Bindable var model: AppModel
     var openWindow: () -> Void = {}
     var openSettings: () -> Void = {}
+    /// nil when updates are not configured in this build.
+    var checkForUpdates: (() -> Void)?
 
     var body: some View {
         let values = model.store.values
@@ -52,6 +54,9 @@ struct MenuBarPanel: View {
                 .keyboardShortcut("o")
             Button("Settings…") { openSettings() }
                 .keyboardShortcut(",")
+            if let checkForUpdates {
+                Button("Check for Updates…") { checkForUpdates() }
+            }
             Toggle("Open at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 .toggleStyle(.checkbox)
             Button("Quit Mac Stats") { NSApp.terminate(nil) }
