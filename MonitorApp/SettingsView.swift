@@ -4,6 +4,9 @@ import SwiftUI
 /// Settings window (⌘,): general behaviour, the menu bar values and the info bar values.
 struct SettingsView: View {
     @Bindable var model: AppModel
+    /// nil in builds without updates configured; the toggle is hidden then.
+    var updater: Updater?
+    @State private var automaticUpdateChecks = false
 
     var body: some View {
         TabView {
@@ -23,6 +26,11 @@ struct SettingsView: View {
             }
             .pickerStyle(.segmented)
             Toggle("Pause when the window is hidden", isOn: $model.preferences.pauseWhenHidden)
+            if let updater, updater.isAvailable {
+                Toggle("Check for updates automatically", isOn: $automaticUpdateChecks)
+                    .onAppear { automaticUpdateChecks = updater.automaticallyChecks }
+                    .onChange(of: automaticUpdateChecks) { _, on in updater.automaticallyChecks = on }
+            }
             Text("Desktop widgets show a snapshot refreshed about every 30 minutes, not live values.")
                 .font(.callout)
                 .foregroundStyle(.secondary)

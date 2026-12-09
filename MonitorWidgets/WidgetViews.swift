@@ -52,6 +52,21 @@ struct UpdatedLabel: View {
     }
 }
 
+/// Before the app has written its first snapshot (fresh install, or a build without an App Group).
+struct WidgetEmptyView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Mac Stats").font(.system(size: 13, weight: .semibold)).foregroundStyle(WidgetTheme.secondary)
+            Spacer(minLength: 0)
+            Text("Open Mac Stats to see values here.")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.white)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct SmallWidgetView: View {
     let snapshot: WidgetSnapshot
     let metric: Metric

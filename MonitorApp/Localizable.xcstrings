@@ -261,6 +261,16 @@
         }
       }
     },
+    "Check for updates automatically": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută actualizări automat"
+          }
+        }
+      }
+    },
     "Choose which values the bar shows": {
       "localizations": {
         "ro": {
@@ -647,6 +657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privire generală"
+          }
+        }
+      }
+    },
+    "Part of macOS or of Mac Stats itself. Use Activity Monitor if you must end it.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face parte din macOS sau din Mac Stats. Folosește Monitorul de activitate dacă trebuie să o închizi."
           }
         }
       }

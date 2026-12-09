@@ -52,7 +52,7 @@ targets:
         # Sparkle (phase 8). Set both before a release: docs/release.md.
         SUFeedURL: https://example.com/macstats/appcast.xml   # TODO: the real download host
         SUPublicEDKey: REPLACE_WITH_SPARKLE_PUBLIC_ED_KEY       # scripts/release/generate-keys.sh
-        SUEnableAutomaticChecks: true
+        # No SUEnableAutomaticChecks: Sparkle asks before checking automatically (privacy policy).
         SUScheduledCheckInterval: 86400
     entitlements:
       path: MonitorApp/MonitorApp.entitlements

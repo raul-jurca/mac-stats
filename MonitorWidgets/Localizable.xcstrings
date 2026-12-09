@@ -117,6 +117,9 @@
         }
       }
     },
+    "Mac Stats": {
+      "shouldTranslate": false
+    },
     "Memory": {
       "localizations": {
         "ro": {
@@ -153,6 +156,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deschide Mac Stats pentru a aduna date despre aplicații."
+          }
+        }
+      }
+    },
+    "Open Mac Stats to see values here.": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide Mac Stats ca să vezi valorile aici."
           }
         }
       }

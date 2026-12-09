@@ -44,7 +44,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
                   temperature: values.temperature, topApps: Array(top))
     }
 
-    /// Shown before the app has written anything.
+    /// Sample values for the widget gallery and WidgetKit's redacted placeholder only, never
+    /// shown as data.
     public static let placeholder = WidgetSnapshot(
         date: .now, fractions: [.cpu: 0.37, .memory: 0.70, .gpu: 0.22, .battery: 0.82], memoryUsed: 11 << 30,
         memoryTotal: 16 << 30, temperature: 58,

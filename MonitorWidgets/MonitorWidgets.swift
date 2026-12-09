@@ -38,18 +38,20 @@ struct MediumWidgetIntent: WidgetConfigurationIntent {
 
 struct SnapshotEntry: TimelineEntry {
     let date: Date
-    let snapshot: WidgetSnapshot
+    /// nil until the app has written a snapshot: the widget then says so instead of showing
+    /// sample numbers as if they were real.
+    let snapshot: WidgetSnapshot?
     /// The values the user chose for this widget instance.
     var metrics: [Metric] = [.cpu, .memory, .gpu, .battery]
 }
 
 enum SharedSnapshot {
-    static func load() -> WidgetSnapshot {
+    static func load() -> WidgetSnapshot? {
         let prefix = Bundle.main.object(forInfoDictionaryKey: "AppGroupTeamPrefix") as? String
-        return WidgetSnapshotStore.shared(teamPrefix: prefix)?.read() ?? .placeholder
+        return WidgetSnapshotStore.shared(teamPrefix: prefix)?.read()
     }
 
-    static func timeline<Entry>(_ make: (WidgetSnapshot) -> Entry) -> Timeline<Entry> {
+    static func timeline<Entry>(_ make: (WidgetSnapshot?) -> Entry) -> Timeline<Entry> {
         // .never: the app asks for reloads when it has a new snapshot.
         Timeline(entries: [make(load())], policy: .never)
     }
@@ -88,7 +90,13 @@ struct LargeProvider: TimelineProvider {
 struct SmallWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "small", intent: SmallWidgetIntent.self, provider: SmallProvider()) { entry in
-            SmallWidgetView(snapshot: entry.snapshot, metric: entry.metrics.first ?? .cpu)
+            Group {
+                if let snapshot = entry.snapshot {
+                    SmallWidgetView(snapshot: snapshot, metric: entry.metrics.first ?? .cpu)
+                } else {
+                    WidgetEmptyView()
+                }
+            }
                 .containerBackground(WidgetTheme.card, for: .widget)
         }
         .configurationDisplayName("One value")
@@ -100,7 +108,13 @@ struct SmallWidget: Widget {
 struct MediumWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "medium", intent: MediumWidgetIntent.self, provider: MediumProvider()) { entry in
-            MediumWidgetView(snapshot: entry.snapshot, metrics: entry.metrics)
+            Group {
+                if let snapshot = entry.snapshot {
+                    MediumWidgetView(snapshot: snapshot, metrics: entry.metrics)
+                } else {
+                    WidgetEmptyView()
+                }
+            }
                 .containerBackground(WidgetTheme.card, for: .widget)
         }
         .configurationDisplayName("Overview")
@@ -112,7 +126,13 @@ struct MediumWidget: Widget {
 struct LargeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "large", provider: LargeProvider()) { entry in
-            LargeWidgetView(snapshot: entry.snapshot)
+            Group {
+                if let snapshot = entry.snapshot {
+                    LargeWidgetView(snapshot: snapshot)
+                } else {
+                    WidgetEmptyView()
+                }
+            }
                 .containerBackground(WidgetTheme.card, for: .widget)
         }
         .configurationDisplayName("Apps by usage")
