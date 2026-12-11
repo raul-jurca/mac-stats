@@ -23,9 +23,34 @@ The app's own cost, measured against the budget in section 5 of the implementati
 | Window open, 120 s | 2.56% | 59 MB | under 3%, under 90 MB |
 | Window hidden, with pause, 120 s ×3 | 0.44–0.51% | 46 MB | under 0.5%, under 70 MB |
 
-The 30- and 10-minute runs the plan asks for are in the next section.
+## Long runs (the plan's scenario lengths)
 
-Runs are noisy at this level: the same build measured 0.45–0.54% over 120 s in the menu bar.
+Release build at commit 6d8704c (after the final review fixes), same method.
+
+| Scenario | CPU (one core) | Footprint, start → end | Budget |
+|---|---|---|---|
+| Menu bar only, 30 min | 0.505% | 21 MB → 46 MB | under 0.5%, under 50 MB |
+| Window open, 10 min | 1.53% | 171 MB → 50 MB | under 3%, under 90 MB |
+| Window hidden, with pause, 30 min | 0.515% | 47 MB → 53 MB | under 0.5%, under 70 MB |
+
+**Memory in the menu bar is not a leak, but it is close to the budget.** A 25-minute trace of
+the footprint, read every minute: 22 MB for the first 8 minutes, a single step to 39 MB around
+minute 9, then 36–37 MB, flat, to the end. `leaks` reports 26 KB, all of it three connections
+inside Apple's AppIntents framework made once at launch. A heap comparison over 10 minutes
+shows the growth is in ColorSync colour-conversion tables (`CMMParaCurveTag::MakeInvertedTRC`,
+about 7 MB), which AppKit creates when it draws the status item into its menu bar snapshot.
+What triggers the step at minute 9 was not found. The 30-minute run ended at 46 MB, so the
+headroom under 50 MB is small.
+
+**The window's 171 MB is a launch peak.** It was read 15 s after the window opened, while the
+first layout and the process list were being built; it settles to 50 MB. A peak this high is
+over the 90 MB budget if the budget is read as a maximum rather than a steady state.
+
+**CPU sits at the 0.5% line** in the menu bar and hidden scenarios at the 2 s interval: see
+"Where the remaining time goes".
+
+The short runs above are noisy at this level: the same build measured 0.45–0.54% over 120 s in
+the menu bar.
 One 300 s hidden run measured 1.07% with a 55 MB footprint, which looks like the window content
 was alive for part of the run (a visible window costs more memory). Three later runs did not
 reproduce it. It is listed as an open item below.
@@ -64,6 +89,8 @@ The levers left, if the budget has to hold with more margin:
 
 ## Not covered
 
+- What causes the menu bar footprint step around minute 9, and the window's launch peak.
+- The one hidden run at 1.07% (not reproduced).
 - Other Macs and macOS versions (the plan asks for a MacBook Air and a MacBook Pro, on the
   minimum and the newest macOS). Only this machine was measured.
 - A 24-hour endurance run in the menu bar.
