@@ -23,6 +23,7 @@ struct MenuBarPanel: View {
                         get: { model.preferences.menuBar.contains(metric) },
                         set: { _ in model.preferences.toggleMenuBar(metric) })) {
                         HStack {
+                            GlyphImage(name: metric.glyph, size: 15).foregroundStyle(Theme.secondaryText)
                             Text(metric.title)
                             Spacer()
                             Text(values.availability(metric) == .unavailable

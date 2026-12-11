@@ -7,3 +7,4 @@ xcuserdata/
 MacStats.xcodeproj/
 build/
 /release/
+.DS_Store

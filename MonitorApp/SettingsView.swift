@@ -11,8 +11,8 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             Tab("General", systemImage: "gearshape") { general }
-            Tab("Menu Bar", systemImage: "menubar.rectangle") { menuBar }
-            Tab("Info Bar", systemImage: "rectangle.split.3x1") { infoBar }
+            Tab("Menu Bar", image: Glyph.menuBar.rawValue) { menuBar }
+            Tab("Info Bar", image: Glyph.customize.rawValue) { infoBar }
         }
         .frame(width: 460)
         .scenePadding()
@@ -31,7 +31,11 @@ struct SettingsView: View {
                     .onAppear { automaticUpdateChecks = updater.automaticallyChecks }
                     .onChange(of: automaticUpdateChecks) { _, on in updater.automaticallyChecks = on }
             }
-            Text("Desktop widgets show a snapshot refreshed about every 30 minutes, not live values.")
+            Label {
+                Text("Desktop widgets show a snapshot refreshed about every 30 minutes, not live values.")
+            } icon: {
+                GlyphImage(name: Glyph.widgets.rawValue, size: 16)
+            }
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

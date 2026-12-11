@@ -39,7 +39,21 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         } onChange: { [weak self] in
             DispatchQueue.main.async { self?.updateTitle() }
         }
-        guard let button = statusItem.button, button.title != title else { return }
+        guard let button = statusItem.button else { return }
+        if title.isEmpty {
+            // No values chosen: the app's menu bar icon, so the item never disappears.
+            guard button.image == nil else { return }
+            let icon = NSImage(named: Glyph.menuBar.rawValue)
+            icon?.isTemplate = true
+            button.image = icon
+            button.title = ""
+            statusItem.length = NSStatusItem.squareLength
+            lastWidest = ""
+            button.setAccessibilityValue(accessibility)
+            return
+        }
+        guard button.title != title else { return }
+        button.image = nil
         // A fixed width per set of items (sized for "100%" in each), so a changing value never
         // re-lays out the menu bar: only the item's own snapshot is redrawn.
         let widest = MenuBarTitle.widest(title)
@@ -85,7 +99,7 @@ enum MenuBarText {
     @MainActor
     static func make(store: Store, preferences: Preferences) -> (String, String) {
         let items = store.values.menuBarItems(preferences)
-        guard !items.isEmpty else { return ("Monitor", String(localized: "System monitor")) }
+        guard !items.isEmpty else { return ("", String(localized: "System monitor")) }
         return (items.map { "\($0.short) \($0.percent)" }.joined(separator: "  "),
                 items.map { "\(String(localized: $0.metric.title)) \($0.percent)" }.joined(separator: ", "))
     }

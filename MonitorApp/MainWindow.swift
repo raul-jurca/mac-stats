@@ -80,7 +80,10 @@ struct InfoBar: View {
         HStack(spacing: 4) {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.metric.title)
+                    HStack(spacing: 5) {
+                        GlyphImage(name: item.metric.glyph, size: 13)
+                        Text(item.metric.title)
+                    }
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.secondaryText)
                     if values.availability(item.metric) == .unavailable {
@@ -104,7 +107,16 @@ struct InfoBar: View {
                 .accessibilityValue(values.availability(item.metric) == .unavailable
                                     ? Text(unavailableReason(item.metric)) : Text(item.text))
             }
-            Button(editing ? "Done" : "Customize") { editing.toggle() }
+            Button { editing.toggle() } label: {
+                if editing {
+                    Text("Done")
+                } else {
+                    HStack(spacing: 6) {
+                        GlyphImage(name: Glyph.customize.rawValue, size: 15)
+                        Text("Customize")
+                    }
+                }
+            }
                 .buttonStyle(PillButtonStyle())
                 .accessibilityHint(Text("Choose which values the bar shows"))
         }

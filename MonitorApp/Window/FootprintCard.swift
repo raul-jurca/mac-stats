@@ -33,6 +33,7 @@ struct FootprintCard: View {
             VStack(spacing: 0) {
                 Divider().overlay(Theme.separator)
                 HStack {
+                    GlyphImage(name: Glyph.interval.rawValue, size: 16).foregroundStyle(Theme.secondaryText)
                     Text("Update interval")
                     Spacer()
                     Picker("Update interval", selection: $model.preferences.fastInterval) {
@@ -45,6 +46,7 @@ struct FootprintCard: View {
                 .frame(minHeight: 52)
                 Divider().overlay(Theme.separator)
                 HStack {
+                    GlyphImage(name: Glyph.pause.rawValue, size: 16).foregroundStyle(Theme.secondaryText)
                     Text("Pause when the window is hidden")
                     Spacer()
                     Toggle("Pause when the window is hidden", isOn: $model.preferences.pauseWhenHidden)

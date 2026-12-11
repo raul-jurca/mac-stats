@@ -73,7 +73,10 @@ struct SmallWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text(widgetTitle(metric))
+            HStack(spacing: 5) {
+                GlyphImage(name: metric.glyph, size: 14)
+                Text(widgetTitle(metric))
+            }
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(WidgetTheme.secondary)
             Spacer(minLength: 4)
@@ -118,7 +121,11 @@ struct MediumWidgetView: View {
             Spacer(minLength: 0)
             ForEach(metrics, id: \.self) { metric in
                 HStack(spacing: 12) {
-                    Text(widgetTitle(metric)).frame(width: 96, alignment: .leading).lineLimit(1)
+                    HStack(spacing: 6) {
+                        GlyphImage(name: metric.glyph, size: 14).foregroundStyle(WidgetTheme.secondary)
+                        Text(widgetTitle(metric)).lineLimit(1)
+                    }
+                    .frame(width: 116, alignment: .leading)
                     WidgetBar(fraction: snapshot.fractions[metric])
                     Text(widgetPercent(snapshot.fractions[metric]))
                         .fontWeight(.semibold).monospacedDigit().frame(width: 44, alignment: .trailing)

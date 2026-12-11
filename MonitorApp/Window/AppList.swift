@@ -13,7 +13,10 @@ struct AppListSection: View {
         let rows = AppRow.rows(showAll ? apps : Array(apps.prefix(Self.initialLimit)), context: .current)
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("By total impact")
+                HStack(spacing: 8) {
+                    GlyphImage(name: Glyph.apps.rawValue, size: 20).foregroundStyle(Theme.secondaryText)
+                    Text("By total impact")
+                }
                     .font(.system(size: 20, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text("Select an app for details")

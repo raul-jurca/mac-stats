@@ -129,7 +129,11 @@ struct MeterCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.system(size: 15)).foregroundStyle(Theme.secondaryText)
+                HStack(spacing: 6) {
+                    GlyphImage(name: meter.metric.glyph, size: 15)
+                    Text(title)
+                }
+                .font(.system(size: 15)).foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Text(meter.valueText).font(.system(size: 22, weight: .bold)).monospacedDigit()
             }
@@ -183,16 +187,26 @@ struct AppActions: View {
         let finderPath = app.finderPath(executable: executable)
         GlassEffectContainer {
             HStack(spacing: 8) {
-                Button("Force Quit") {
+                Button {
                     request = ForceQuitRequest(app: app, ownPid: getpid(), isRunningApp: Self.isRunningApp,
                                                startTime: ProcessIdentity.startTime(pid:))
+                } label: {
+                    HStack(spacing: 7) {
+                        GlyphImage(name: Glyph.forceQuit.rawValue, size: 17)
+                        Text("Force Quit")
+                    }
                 }
                     .buttonStyle(GlassPillStyle(foreground: Theme.red))
                     .disabled(target == .refuse)
                     .help(target == .refuse ? Text("Part of macOS or of Mac Stats itself. Use Activity Monitor if you must end it.") : Text(""))
                     .accessibilityHint(target == .refuse ? Text("Part of macOS or of Mac Stats itself. Use Activity Monitor if you must end it.") : Text(""))
-                Button("Show in Finder") {
+                Button {
                     if let finderPath { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: finderPath)]) }
+                } label: {
+                    HStack(spacing: 7) {
+                        GlyphImage(name: Glyph.showInFinder.rawValue, size: 17)
+                        Text("Show in Finder")
+                    }
                 }
                 .buttonStyle(GlassPillStyle(foreground: .white))
                 .disabled(finderPath == nil)
