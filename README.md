@@ -2,6 +2,12 @@
 
 A low-overhead system monitor for Apple Silicon Macs. See `implementation-plan.md` for the plan and `docs/phase-0-results.md` for what each data source does on real hardware.
 
+## Download
+
+Get the latest `.dmg` from [Releases](https://github.com/raul-jurca/mac-stats/releases/latest). It needs macOS 26 or later on Apple silicon.
+
+The current build is not signed with an Apple Developer ID. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and click **Open Anyway**. The release notes have the details.
+
 ## Layout
 
 | Path | What |
