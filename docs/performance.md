@@ -9,7 +9,8 @@ The app's own cost, measured against the budget in section 5 of the implementati
   process's CPU time (`ps -o time`) over the measuring period, divided by wall time. That gives
   "% of one core". Footprint is `footprint -p <pid>` (phys_footprint).
 - Scenarios are driven by launch arguments, so they need no clicking:
-  - Menu bar only: no arguments (default menu bar items: processor, memory, battery; 2 s interval).
+  - Menu bar only: no arguments (default menu bar items: processor, memory, battery; the 2 s
+    interval up to the long runs below, then the new 5 s default).
   - Window open: `--show-window`.
   - Window hidden, with pause: `--show-window --hide-after 5` (the app hides itself after 5 s).
 - Instruments was not used: this session had no access to the screen. `sample` was used to find
@@ -47,7 +48,23 @@ first layout and the process list were being built; it settles to 50 MB. A peak 
 over the 90 MB budget if the budget is read as a maximum rather than a steady state.
 
 **CPU sits at the 0.5% line** in the menu bar and hidden scenarios at the 2 s interval: see
-"Where the remaining time goes".
+"Where the remaining time goes". This is why the default became 5 s (next section).
+
+## Default interval: 5 s
+
+The default update interval is now 5 s; 1 s and 2 s stay in Settings. Saved preferences keep
+the user's own choice. Release build, 300 s each:
+
+| Scenario | CPU (one core) | Footprint, start → end | Budget |
+|---|---|---|---|
+| Menu bar only | 0.283% | 20 MB → 20 MB | under 0.5%, under 50 MB |
+| Window hidden, with pause | 1.080% | 65 MB → 65 MB | under 0.5%, under 70 MB |
+
+The menu bar now has room inside its budget. The hidden run is the intermittent failure
+described above (1.07% before, now 1.08%): it reproduces in about one long hidden run in three,
+with a footprint that suggests the window's views are alive, which means the app is not
+paused while hidden. Five 40 s runs right after it were all hidden and paused (0.15–0.70%,
+about 40 MB). The cause is not found yet; see "Not covered".
 
 The short runs above are noisy at this level: the same build measured 0.45–0.54% over 120 s in
 the menu bar.
@@ -90,7 +107,8 @@ The levers left, if the budget has to hold with more margin:
 ## Not covered
 
 - What causes the menu bar footprint step around minute 9, and the window's launch peak.
-- The one hidden run at 1.07% (not reproduced).
+- Hidden with pause intermittently not pausing (1.07% and 1.08% runs, about one long run in
+  three); cause not found.
 - Other Macs and macOS versions (the plan asks for a MacBook Air and a MacBook Pro, on the
   minimum and the newest macOS). Only this machine was measured.
 - A 24-hour endurance run in the menu bar.

@@ -7,8 +7,13 @@ public struct Preferences: Equatable, Sendable {
     public var fastInterval: FastInterval
     public var pauseWhenHidden: Bool
 
+    /// 5 s keeps the menu bar well inside its budget: each change of the status item's text
+    /// costs AppKit a redraw, and at 2 s that alone put the app at the 0.5% line
+    /// (docs/performance.md). 1 s and 2 s stay available in Settings.
+    public static let defaultFastInterval: FastInterval = .five
+
     public init(menuBar: Set<Metric> = Metric.defaultMenuBar, windowBar: Set<Metric> = Metric.defaultWindowBar,
-                fastInterval: FastInterval = .two, pauseWhenHidden: Bool = true) {
+                fastInterval: FastInterval = Preferences.defaultFastInterval, pauseWhenHidden: Bool = true) {
         self.menuBar = menuBar.intersection(Metric.menuBarChoices)
         self.windowBar = windowBar
         self.fastInterval = fastInterval
@@ -43,7 +48,7 @@ extension Preferences: Codable {
         }
         self.init(menuBar: metrics(.menuBar, Metric.defaultMenuBar),
                   windowBar: metrics(.windowBar, Metric.defaultWindowBar),
-                  fastInterval: (try? c.decode(FastInterval.self, forKey: .fastInterval)) ?? .two,
+                  fastInterval: (try? c.decode(FastInterval.self, forKey: .fastInterval)) ?? Preferences.defaultFastInterval,
                   pauseWhenHidden: (try? c.decode(Bool.self, forKey: .pauseWhenHidden)) ?? true)
     }
 

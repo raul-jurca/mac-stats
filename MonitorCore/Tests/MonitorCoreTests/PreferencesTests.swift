@@ -14,7 +14,7 @@ import Testing
         let prefs = Preferences()
         #expect(prefs.menuBar == [.cpu, .memory, .battery])
         #expect(prefs.windowBar == [.cpu, .memory, .gpu, .temperature, .battery])
-        #expect(prefs.fastInterval == .two)
+        #expect(prefs.fastInterval == .five)
         #expect(prefs.pauseWhenHidden)
     }
 
@@ -31,10 +31,10 @@ import Testing
     @Test func restoringMenuBarDefaultsLeavesOtherSettingsAlone() {
         var prefs = Preferences()
         prefs.menuBar = [.storage]
-        prefs.fastInterval = .five
+        prefs.fastInterval = .one
         prefs.restoreMenuBarDefaults()
         #expect(prefs.menuBar == Metric.defaultMenuBar)
-        #expect(prefs.fastInterval == .five)
+        #expect(prefs.fastInterval == .one)
     }
 
     @Test func displayOrderFollowsTheDesign() {
@@ -66,5 +66,14 @@ import Testing
         let prefs = PreferencesStore(defaults: defaults).load()
         #expect(prefs.menuBar == [.cpu])
         #expect(prefs.fastInterval == .one)
+    }
+
+    @Test func aMissingOrUnknownIntervalFallsBackToTheDefault() {
+        for json in [#"{"menuBar":["cpu"],"windowBar":["memory"],"pauseWhenHidden":true}"#,
+                     #"{"menuBar":["cpu"],"windowBar":["memory"],"fastInterval":3,"pauseWhenHidden":true}"#] {
+            let defaults = freshDefaults()
+            defaults.set(Data(json.utf8), forKey: PreferencesStore.key)
+            #expect(PreferencesStore(defaults: defaults).load().fastInterval == .five)
+        }
     }
 }
