@@ -50,4 +50,9 @@ public struct CPULoad: Equatable, Sendable {
 public struct CPUUsage: Equatable, Sendable {
     public var total: CPULoad
     public var cores: [CPULoad]
+
+    public init(total: CPULoad, cores: [CPULoad]) {
+        self.total = total
+        self.cores = cores
+    }
 }

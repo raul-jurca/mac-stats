@@ -76,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ("menubar-label", AnyView(Text(MenuBarText.make(store: model.store, preferences: model.preferences).0)
                 .monospacedDigit().padding(6).background(Color.black)), CGSize(width: 360, height: 30)),
             ("menubar-panel", AnyView(MenuBarPanel(model: model).background(Theme.card)), CGSize(width: 320, height: 600)),
-            ("window", AnyView(MainWindowContent(model: model, editingBar: true)), CGSize(width: 1280, height: 900)),
+            ("window", AnyView(MainWindowContent(model: model, editingBar: !DebugSampleData.isRequested)), CGSize(width: 1280, height: 900)),
             ("infobar", AnyView(InfoBar(model: model, editing: .constant(false)).frame(width: 1240).padding(10).background(Color.black)), CGSize(width: 1260, height: 100)),
             ("widget-empty", AnyView(WidgetEmptyView().padding(16).frame(width: 180, height: 180).background(WidgetTheme.card)), CGSize(width: 180, height: 180)),
             ("widget-small", AnyView(SmallWidgetView(snapshot: .placeholder, metric: .memory).padding(16).frame(width: 180, height: 180).background(WidgetTheme.card)), CGSize(width: 180, height: 180)),

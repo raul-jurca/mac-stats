@@ -91,6 +91,12 @@ public struct ProcessSnapshot: Equatable, Sendable {
     public var apps: [AppUsage]
     /// Processes that exist but could not be read (other users' processes, without privileges).
     public var unreadableCount: Int
+
+    public init(processes: [ProcessUsage], apps: [AppUsage], unreadableCount: Int) {
+        self.processes = processes
+        self.apps = apps
+        self.unreadableCount = unreadableCount
+    }
 }
 
 public enum MachTime {

@@ -23,6 +23,8 @@ enum DebugSnapshots {
         // Let a few readings arrive so the views show real values.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            // Rendering stays in this run loop turn, so no live reading can replace the sample.
+            if DebugSampleData.isRequested { DebugSampleData.fill(model.store) }
             for (name, view, size) in views() {
                 render(view, size: size, to: directory.appendingPathComponent("\(name).png"))
             }
@@ -31,7 +33,7 @@ enum DebugSnapshots {
     }
 
     private static func render(_ view: AnyView, size: CGSize, to url: URL) {
-        let host = NSHostingView(rootView: view.environment(\.colorScheme, .dark))
+        let host = NSHostingView(rootView: view.environment(\.colorScheme, .dark).environment(\.controlActiveState, .key))
         host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .darkAqua)
@@ -41,7 +43,12 @@ enum DebugSnapshots {
         if fitting.height > 0 { host.frame.size.height = max(fitting.height, 10) }
         window.setContentSize(host.frame.size)
         host.layoutSubtreeIfNeeded()
-        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        // Always 2x, whatever display the Mac is using.
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width * 2),
+                                         pixelsHigh: Int(host.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
+                                         hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                         bytesPerRow: 0, bitsPerPixel: 0) else { return }
+        rep.size = host.bounds.size
         host.cacheDisplay(in: host.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
     }
