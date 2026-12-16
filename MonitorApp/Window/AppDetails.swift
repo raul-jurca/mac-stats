@@ -5,11 +5,12 @@ import SwiftUI
 /// Details for the selected app: meters with percentage bars, processor history and facts.
 struct AppDetailsPanel: View {
     @Bindable var model: AppModel
+    let listed: [AppUsage]
 
     var body: some View {
         let apps = model.store.processes?.apps ?? []
         Group {
-            if let id = model.selectedAppID(in: apps), let app = apps.first(where: { $0.id == id }) {
+            if let id = model.selectedAppID(in: listed), let app = listed.first(where: { $0.id == id }) {
                 content(app: app, apps: apps)
             } else {
                 Text("No app selected")

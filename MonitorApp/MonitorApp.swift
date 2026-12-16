@@ -83,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ("widget-medium", AnyView(MediumWidgetView(snapshot: .placeholder, metrics: [.cpu, .memory, .gpu, .battery]).padding(16).frame(width: 376, height: 180).background(WidgetTheme.card)), CGSize(width: 376, height: 180)),
             ("widget-large", AnyView(LargeWidgetView(snapshot: WidgetSnapshot(values: model.store.values, apps: model.store.processes?.apps ?? [], context: .current)).padding(16).frame(width: 376, height: 376).background(WidgetTheme.card)), CGSize(width: 376, height: 376)),
             ("footprint", AnyView(FootprintCard(model: model).frame(width: 400).padding(10).background(Color.black)), CGSize(width: 420, height: 400)),
-            ("details", AnyView(AppDetailsPanel(model: model).frame(width: 820).padding(10).background(Color.black)), CGSize(width: 840, height: 900)),
+            ("details", AnyView(AppDetailsPanel(model: model, listed: model.listedApps).frame(width: 820).padding(10).background(Color.black)), CGSize(width: 840, height: 900)),
             ("settings", AnyView(SettingsView(model: model)), CGSize(width: 500, height: 420)),
         ] }
     }

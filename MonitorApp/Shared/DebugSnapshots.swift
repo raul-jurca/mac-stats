@@ -20,6 +20,9 @@ enum DebugSnapshots {
         if ProcessInfo.processInfo.arguments.contains("--simulate-missing-sensors") {
             model.preferences.windowBar = Set(Metric.allCases)
         }
+        // `--search <text>` renders the app list as if the user had typed that.
+        let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "--search"), index + 1 < args.count { model.appSearch = args[index + 1] }
         // Let a few readings arrive so the views show real values.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

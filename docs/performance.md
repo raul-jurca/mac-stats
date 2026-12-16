@@ -72,6 +72,29 @@ One 300 s hidden run measured 1.07% with a 55 MB footprint, which looks like the
 was alive for part of the run (a visible window costs more memory). Three later runs did not
 reproduce it. It is listed as an open item below.
 
+## App list sorting and search (16 December 2026)
+
+Window open, 2 s interval, 80–100 s runs starting 15 s after launch, about 770 processes. All
+builds were measured in the same session, so compare them with each other, not with the runs above.
+
+| Build and order | CPU (one core) | Footprint |
+|---|---|---|
+| v1.0.0 before sorting (build 31) | 3.73%, 3.77%, 3.86% | 170–172 MB |
+| By usage | 3.67%, 3.77%, 4.26%, 5.11% | 172–175 MB |
+| By name, first version | 5.76%, 6.48% | 167–168 MB |
+| By usage, after the fix | 3.67% | 173 MB |
+| By name, after the fix | 3.20% | 165 MB |
+
+Sorting by name was not the cost: it took 17 ms in 20 s of samples. 374 of the main thread's 620
+busy samples were `NSHostingView.updateWindowContentSizeExtremaIfNecessary`: the hosting
+controller measured the whole content again after each layout change to derive the window's minimum
+size, which the window already sets itself. `sizingOptions = []` turns that off.
+
+Two more runs after the fix measured 1.04% (usage) and 0.61% (name) at 47–50 MB. They are left
+out of the table: the window was probably covered, so not drawn. The 10-minute run above (1.53%,
+ending at 50 MB) may have the same explanation. **With the window really visible, these runs are
+over the 3% and 90 MB budgets, before and after this change.** This is an open item.
+
 ## What was changed
 
 Before phase 7 the menu bar scenario measured **0.78%** and hidden-with-pause **0.72%**.
@@ -106,6 +129,7 @@ The levers left, if the budget has to hold with more margin:
 
 ## Not covered
 
+- The visible window's cost and footprint over budget (3.2–3.9%, about 170 MB in short runs).
 - What causes the menu bar footprint step around minute 9, and the window's launch peak.
 - Hidden with pause intermittently not pausing (1.07% and 1.08% runs, about one long run in
   three); cause not found.

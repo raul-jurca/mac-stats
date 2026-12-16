@@ -169,21 +169,23 @@ struct WindowColumns: View {
     let model: AppModel
 
     var body: some View {
+        // Once per reading: both columns need it, and sorting by name is not free.
+        let listed = model.listedApps
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 20) {
-                leftColumn.frame(width: 400)
-                AppDetailsPanel(model: model).frame(minWidth: 520)
+                leftColumn(listed).frame(width: 400)
+                AppDetailsPanel(model: model, listed: listed).frame(minWidth: 520)
             }
             VStack(spacing: 20) {
-                leftColumn
-                AppDetailsPanel(model: model)
+                leftColumn(listed)
+                AppDetailsPanel(model: model, listed: listed)
             }
         }
     }
 
-    private var leftColumn: some View {
+    private func leftColumn(_ listed: [AppUsage]) -> some View {
         VStack(spacing: 20) {
-            AppListSection(model: model)
+            AppListSection(model: model, listed: listed)
             FootprintCard(model: model)
         }
     }

@@ -211,6 +211,16 @@
         }
       }
     },
+    "Ascending": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crescător"
+          }
+        }
+      }
+    },
     "Background process": {
       "localizations": {
         "ro": {
@@ -227,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Baterie"
+          }
+        }
+      }
+    },
+    "By name": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După nume"
           }
         }
       }
@@ -281,6 +301,16 @@
         }
       }
     },
+    "Clear search": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Șterge căutarea"
+          }
+        }
+      }
+    },
     "Could not force quit %@": {
       "localizations": {
         "ro": {
@@ -307,6 +337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Implicit: procesor, memorie și baterie"
+          }
+        }
+      }
+    },
+    "Descending": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrescător"
           }
         }
       }
@@ -551,6 +591,16 @@
         }
       }
     },
+    "Name": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nume"
+          }
+        }
+      }
+    },
     "Network": {
       "localizations": {
         "ro": {
@@ -567,6 +617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicio aplicație selectată"
+          }
+        }
+      }
+    },
+    "No matching apps": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio aplicație găsită"
           }
         }
       }
@@ -843,6 +903,16 @@
         }
       }
     },
+    "Search apps": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută aplicații"
+          }
+        }
+      }
+    },
     "Select an app for details": {
       "localizations": {
         "ro": {
@@ -899,6 +969,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afișate în bara de meniu"
+          }
+        }
+      }
+    },
+    "Sort by name": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortare după nume"
+          }
+        }
+      }
+    },
+    "Sort by usage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortare după consum"
           }
         }
       }
@@ -1029,6 +1119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actualizat la %@"
+          }
+        }
+      }
+    },
+    "Usage": {
+      "localizations": {
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consum"
           }
         }
       }

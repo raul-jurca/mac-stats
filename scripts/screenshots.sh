@@ -13,5 +13,5 @@ out=$(mktemp -d)
 mkdir -p docs/images
 for name in window menubar-panel; do cp "$out/$name.png" docs/images/; done
 # The scroll view renders taller than its content: cut the empty space below the cards.
-sips -c 2180 2560 --cropOffset 1 0 docs/images/window.png >/dev/null
+sips -c 2290 2560 --cropOffset 1 0 docs/images/window.png >/dev/null
 echo "Wrote docs/images (all renders: $out)"

@@ -17,7 +17,11 @@ final class AppModel {
         }
     }
     var windowState: WindowState = .closed {
-        didSet { if windowState != oldValue { updateScheduler() } }
+        didSet {
+            guard windowState != oldValue else { return }
+            if windowState == .closed { appSearch = "" } // a new window starts with the whole list
+            updateScheduler()
+        }
     }
     /// While the menu bar panel is open, every menu bar choice is read so each row shows a value.
     var panelOpen = false {
@@ -27,7 +31,16 @@ final class AppModel {
     /// Regular apps with a Dock presence, for the window header.
     private(set) var openAppCount = 0
 
-    /// The app picked in the list; nil means "the top app".
+    /// The app list's search text. Kept here, not in the view, because a hidden window drops its views.
+    var appSearch = ""
+
+    /// The apps the list shows, in its order.
+    var listedApps: [AppUsage] {
+        AppListQuery(sort: preferences.appSort, search: appSearch).apply(to: store.processes?.apps ?? [])
+    }
+
+    /// The app picked in the list; nil means "the first one listed". A search that hides the
+    /// picked app shows its first match instead, and clearing the search brings the pick back.
     var selectedApp: String?
 
     func selectedAppID(in apps: [AppUsage]) -> String? {

@@ -21,7 +21,7 @@
 ## What it does
 
 - **Menu bar:** processor, memory, graphics, storage and battery at a glance. You choose which ones to show.
-- **Apps by impact:** every running app, with its helper processes counted together, sorted by processor and memory use.
+- **Apps by impact:** every running app, with its helper processes counted together, sorted by processor and memory use. Search by name, or sort by name or usage in either direction.
 - **App details:** processor, memory, energy and disk use, plus a chart of recent processor use.
 - **Actions:** force quit an app, or show it in Finder.
 - **Sensors:** temperature and fan speed, on Macs that report them.
@@ -57,7 +57,9 @@ Click the values in the menu bar to open the panel.
 ### Main window
 
 - **Info bar** (top): live values for the whole Mac. Click **Customize** to choose from processor, memory, graphics, temperature, battery, network, storage and fans.
-- **By total impact** (left): the 30 apps with the highest impact. **Show all** lists the rest. Click an app, or use the ↑ and ↓ keys, to see its details.
+- **App list** (left): the first 30 apps, with the highest impact on top. **Show all** lists the rest. Click an app, or use the ↑ and ↓ keys, to see its details.
+- **Search apps** shows only the apps whose name contains what you type. Capitals and accents don't matter.
+- **Name** and **Usage** sort the list. Click the same button again to reverse the order; the arrow shows the direction. Usage is the app's total impact: its processor and memory use combined. Mac Stats remembers the order you choose.
 - **App details** (right): the percentages are shares of the whole Mac for processor and memory, and shares of all apps for energy and disk.
 - **Force Quit** asks first, then ends the app right away. Unsaved changes are lost. It is switched off for parts of macOS and for Mac Stats itself.
 - **Show in Finder** opens the folder the app is in.
@@ -89,9 +91,9 @@ Measured on an M4 Pro, as a share of **one** processor core. [docs/performance.m
 |---|---|---|
 | Menu bar only, every 5 s (default), 5 minutes | 0.28% | 20 MB |
 | Menu bar only, every 2 s, 30 minutes | 0.5% | 21 MB, rising to 46 MB |
-| Window open, every 2 s, 10 minutes | 1.5% | 171 MB at launch, settling to 50 MB |
+| Window open, every 2 s, 80–100 seconds | 3–4% | about 170 MB |
 
-Expect about 20–50 MB in the menu bar over time. For the lowest use, keep the 5 s interval and close the window when you are done.
+Expect about 20–50 MB in the menu bar over time. The window costs more, but only while it is open. For the lowest use, keep the 5 s interval and close the window when you are done.
 
 ## Known limits
 

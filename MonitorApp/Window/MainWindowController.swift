@@ -23,7 +23,12 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             window.backgroundColor = .black
             window.isReleasedWhenClosed = false
             window.minSize = NSSize(width: 760, height: 560)
-            window.contentViewController = NSHostingController(rootView: MainWindowRoot(model: model))
+            let content = NSHostingController(rootView: MainWindowRoot(model: model))
+            // The window's size limits are set here. By default the hosting controller derives them
+            // from the content again after every layout change: over half of the window's cost when
+            // the list is sorted by name (docs/performance.md).
+            content.sizingOptions = []
+            window.contentViewController = content
             window.setContentSize(NSSize(width: 1280, height: 900))
             window.setFrameAutosaveName("MainWindow")
             if window.frame.origin == .zero { window.center() }

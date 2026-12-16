@@ -47,6 +47,7 @@ Launch arguments, passed to `build/Build/Products/<config>/Mac Stats.app/Content
 | `--hide-after N` | Hides the app after N seconds | All |
 | `--render-snapshots <dir>` | Renders the views to PNG files, then quits. Use it to check the interface without screen access | Debug |
 | `--sample-data` | With `--render-snapshots`: invented data instead of live data | Debug |
+| `--search <text>` | With `--render-snapshots`: renders the app list filtered by that text | Debug |
 | `--simulate-missing-sensors` | Behaves like a Mac without SMC sensors or a battery | Debug |
 
 With `--render-snapshots`, `--simulate-missing-sensors` also turns on every info bar value and **saves** that to the preferences.
@@ -59,7 +60,7 @@ With `--render-snapshots`, `--simulate-missing-sensors` also turns on every info
 | `…/Samplers/` | Read the system: Mach, libproc, IOKit, SMC, sysctl |
 | `…/Model/` | Value types and the arithmetic on them |
 | `…/Engine/` | `Demand`, `SchedulePlan`, `Scheduler`, `Store`, `Preferences`, window visibility |
-| `…/Presentation/` | Values turned into display text, rows, glyph names and Force Quit decisions |
+| `…/Presentation/` | Values turned into display text, rows, the app list's order and search, glyph names and Force Quit decisions |
 | `…/Widgets/`, `…/Release/` | Widget snapshot and refresh policy; whether updates are configured |
 | `MonitorCore/Sources/monitor-probe/` | Command-line tool: data source report and benchmarks |
 | `MonitorApp/` | The app (not sandboxed): `MenuBar/`, `Window/`, `Shared/`, settings, updater |
@@ -108,6 +109,7 @@ These choices came from measurements. Don't undo them without measuring again:
 
 - The menu bar item is an AppKit `NSStatusItem`, not SwiftUI's `MenuBarExtra`, which alone went over the budget. Set its title only when the text changes, and keep its fixed width.
 - The panel's views exist only while it is shown. The main window is created on demand and released on close.
+- The main window's hosting controller has `sizingOptions = []`. Otherwise it measures all the content again after each layout change.
 - A hidden, paused window drops its views. Hidden SwiftUI views still re-render on every reading.
 - Store values stay `Equatable`, so unchanged values don't redraw views.
 - No continuous animations. Liquid Glass only on views that rarely redraw.
@@ -162,6 +164,7 @@ After touching sampling, the scheduler, the menu bar item or window lifetime, me
 
 ## Open issues
 
+- With the window visible, short runs measure 3.2–3.9% of a core and about 170 MB at the 2 s interval, over the budget. See `docs/performance.md`.
 - Hiding the app (⌘H) sometimes doesn't pause the window: about 1% of a core instead of 0.5%. Cause unknown.
 - Menu bar memory once stepped from 22 to 39 MB after about 9 minutes. It is AppKit colour tables, not a leak in this code. The trigger is unknown.
 - Processor temperature is approximate on M4: there is no per-chip sensor table yet.

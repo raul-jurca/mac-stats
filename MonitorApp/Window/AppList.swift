@@ -1,21 +1,24 @@
 import MonitorCore
 import SwiftUI
 
-/// "By total impact": running apps, highest impact first. The top 30 are listed until the user
-/// asks for all, which keeps each refresh cheap.
+/// Running apps, highest impact first unless the user sorts them otherwise, with a search field.
+/// The first 30 are listed until the user asks for all, which keeps each refresh cheap.
 struct AppListSection: View {
     @Bindable var model: AppModel
+    let listed: [AppUsage]
     @State private var showAll = false
     static let initialLimit = 30
 
     var body: some View {
         let apps = model.store.processes?.apps ?? []
-        let rows = AppRow.rows(showAll ? apps : Array(apps.prefix(Self.initialLimit)), context: .current)
+        let rows = AppRow.rows(showAll ? listed : Array(listed.prefix(Self.initialLimit)), context: .current,
+                               topImpact: apps.first?.impact)
+        let selected = model.selectedAppID(in: listed)
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     GlyphImage(name: Glyph.apps.rawValue, size: 20).foregroundStyle(Theme.secondaryText)
-                    Text("By total impact")
+                    Text(model.preferences.appSort.key == .name ? "By name" : "By total impact")
                 }
                     .font(.system(size: 20, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
@@ -24,20 +27,25 @@ struct AppListSection: View {
                     .foregroundStyle(Theme.secondaryText)
             }
             .padding(.horizontal, 8)
-            if rows.isEmpty {
+            AppListControls(search: $model.appSearch, sort: $model.preferences.appSort)
+            if rows.isEmpty, !apps.isEmpty {
+                Text("No matching apps")
+                    .foregroundStyle(Theme.secondaryText)
+                    .padding(8)
+            } else if rows.isEmpty {
                 Text(model.isPaused ? "Paused while the window is hidden" : "Reading running apps…")
                     .foregroundStyle(Theme.secondaryText)
                     .padding(8)
             }
             LazyVStack(spacing: 2) {
                 ForEach(rows) { row in
-                    AppRowView(row: row, selected: row.id == model.selectedAppID(in: apps)) {
+                    AppRowView(row: row, selected: row.id == selected) {
                         model.selectedApp = row.id
                     }
                 }
             }
-            if apps.count > Self.initialLimit {
-                Button(showAll ? "Show fewer" : "Show all \(apps.count)") { showAll.toggle() }
+            if listed.count > Self.initialLimit {
+                Button(showAll ? "Show fewer" : "Show all \(listed.count)") { showAll.toggle() }
                     .buttonStyle(.borderless)
                     .foregroundStyle(Theme.accentText)
                     .padding(.horizontal, 8)
@@ -54,10 +62,67 @@ struct AppListSection: View {
 
     private func moveSelection(by step: Int, in rows: [AppRow]) -> KeyPress.Result {
         guard !rows.isEmpty else { return .ignored }
-        let current = rows.firstIndex { $0.id == model.selectedAppID(in: model.store.processes?.apps ?? []) } ?? 0
+        let current = rows.firstIndex { $0.id == model.selectedAppID(in: listed) } ?? 0
         let next = min(max(current + step, 0), rows.count - 1)
         model.selectedApp = rows[next].id
         return .handled
+    }
+}
+
+/// The search field and the two sort buttons above the list.
+struct AppListControls: View {
+    @Binding var search: String
+    @Binding var sort: AppSort
+
+    var body: some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(Theme.secondaryText)
+                    .accessibilityHidden(true)
+                TextField("Search apps", text: $search, prompt: Text("Search apps").foregroundStyle(Theme.secondaryText))
+                    .textFieldStyle(.plain)
+                    .autocorrectionDisabled()
+                if !search.isEmpty {
+                    Button { search = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondaryText)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Clear search"))
+                }
+            }
+            .font(.system(size: 15))
+            .padding(.horizontal, 12)
+            .frame(minHeight: 36)
+            .background(Theme.raised, in: Capsule())
+            sortButton(.name, title: "Name")
+            sortButton(.usage, title: "Usage")
+        }
+    }
+
+    private func sortButton(_ key: AppSort.Key, title: LocalizedStringResource) -> some View {
+        let on = sort.key == key
+        return Button { sort.select(key) } label: {
+            HStack(spacing: 4) {
+                Text(title)
+                if on {
+                    Image(systemName: sort.ascending ? "arrow.up" : "arrow.down").font(.system(size: 11, weight: .bold))
+                }
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 12)
+            .frame(minHeight: 36)
+            .background(on ? Theme.accent.opacity(0.24) : Theme.raised, in: Capsule())
+            .foregroundStyle(on ? Theme.accentText : .white)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(Text(key == .name ? "Sort by name" : "Sort by usage"))
+        .accessibilityLabel(Text(key == .name ? "Sort by name" : "Sort by usage"))
+        .accessibilityValue(on ? Text(sort.ascending ? "Ascending" : "Descending") : Text(verbatim: ""))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

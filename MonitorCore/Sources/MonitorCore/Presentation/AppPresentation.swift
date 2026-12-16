@@ -33,8 +33,11 @@ public struct AppRow: Equatable, Sendable, Identifiable {
     /// Impact relative to the top app (the top app fills the bar).
     public var impactFraction: Double
 
-    public static func rows(_ apps: [AppUsage], context: AppContext, locale: Locale = .autoupdatingCurrent) -> [AppRow] {
-        let top = apps.map(\.impact).max() ?? 0
+    /// `topImpact` is the impact that fills the bar: pass the busiest app's when `apps` is only a
+    /// part of the list. Without it, the busiest of `apps` fills the bar.
+    public static func rows(_ apps: [AppUsage], context: AppContext, topImpact: Double? = nil,
+                            locale: Locale = .autoupdatingCurrent) -> [AppRow] {
+        let top = topImpact ?? apps.map(\.impact).max() ?? 0
         return apps.map { app in
             AppRow(id: app.id, name: app.name, initials: initials(app.name), bundlePath: app.bundlePath,
                    pid: app.mainPid, threads: app.threads,
